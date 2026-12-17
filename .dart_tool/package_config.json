@@ -189,7 +189,7 @@
     },
     {
       "name": "flutter",
-      "rootUri": "file:///C:/Users/andre/Documents/flutter/packages/flutter",
+      "rootUri": "file:///C:/flutter/packages/flutter",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
@@ -225,13 +225,13 @@
     },
     {
       "name": "flutter_test",
-      "rootUri": "file:///C:/Users/andre/Documents/flutter/packages/flutter_test",
+      "rootUri": "file:///C:/flutter/packages/flutter_test",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "flutter_web_plugins",
-      "rootUri": "file:///C:/Users/andre/Documents/flutter/packages/flutter_web_plugins",
+      "rootUri": "file:///C:/flutter/packages/flutter_web_plugins",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
@@ -525,7 +525,7 @@
     },
     {
       "name": "sky_engine",
-      "rootUri": "file:///C:/Users/andre/Documents/flutter/bin/cache/pkg/sky_engine",
+      "rootUri": "file:///C:/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
@@ -682,7 +682,7 @@
   ],
   "generator": "pub",
   "generatorVersion": "3.14.0",
-  "flutterRoot": "file:///C:/Users/andre/Documents/flutter",
+  "flutterRoot": "file:///C:/flutter",
   "flutterVersion": "3.50.0",
   "pubCache": "file:///C:/Users/andre/AppData/Local/Pub/Cache"
 }

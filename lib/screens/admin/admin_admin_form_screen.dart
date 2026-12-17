@@ -17,10 +17,13 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
   final nameCtrl = TextEditingController();
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
+  final confirmPasswordCtrl = TextEditingController();
 
-  String assignedRole =
-      'music_director'; // Defaults to standard operational access
+  String assignedRole = 'music_director';
   bool isEditing = false;
+  bool _isSaving = false;
+  bool _obscurePassword = true;
+  bool _changePasswordExpanded = false;
 
   @override
   void initState() {
@@ -33,120 +36,215 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    emailCtrl.dispose();
+    passwordCtrl.dispose();
+    confirmPasswordCtrl.dispose();
+    super.dispose();
+  }
+
   void _showSnackBar(String message, bool success) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: success ? Colors.green : Colors.red,
+        content: Text(message, style: const TextStyle(color: Colors.white)),
+        backgroundColor: success ? const Color(0xFF00674F) : Colors.red,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        duration: const Duration(seconds: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
 
+  String _roleLabel(String role) {
+    switch (role) {
+      case 'chair':
+        return 'Club Chair (Super-Admin)';
+      case 'treasurer':
+        return 'Treasurer';
+      default:
+        return 'Music Director';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final provider = context.read<AdminsProvider>();
+    final provider = context.watch<AdminsProvider>();
     final current = provider.currentAdmin;
+    final bool isDesktop = MediaQuery.of(context).size.width >= 750;
 
     if (current == null) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFF00674F)),
+        ),
       );
     }
 
-    // Only the Club Chair (Super Admin) or the owner of the profile can edit these fields
-    final canEdit = current.isChair || widget.admin?.id == current.id;
-
-    // Control password modification field visibility dynamically
-    final showPasswordField = (!isEditing && current.isChair) ||
-        (isEditing && (current.isChair || widget.admin?.id == current.id));
+    final bool isSelf = widget.admin?.id == current.id;
+    final bool canEdit = current.isChair || isSelf;
+    final String initial = nameCtrl.text.trim().isNotEmpty
+        ? nameCtrl.text.trim()[0].toUpperCase()
+        : 'A';
 
     return Scaffold(
       appBar: AppBar(
+        elevation: 0,
         leading: IconButton(
           icon: const Icon(CupertinoIcons.chevron_left),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(isEditing ? "Edit Admin" : "Add Admin"),
+        title: Text(
+          isSelf
+              ? "My Account & Security"
+              : (isEditing ? "Edit Admin Profile" : "Add New Administrator"),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        centerTitle: !isDesktop,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Card(
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  // NAME
-                  TextFormField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: "Full Name",
-                      prefixIcon: Icon(Icons.person),
-                    ),
-                    validator: (v) => v!.isEmpty ? "Required" : null,
-                    enabled: canEdit,
+      body: Center(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
+            child: Container(
+              padding: EdgeInsets.all(isDesktop ? 32 : 20),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
-                  const SizedBox(height: 16),
+                ],
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (isEditing) ...[
+                      Center(
+                        child: Column(
+                          children: [
+                            CircleAvatar(
+                              radius: 36,
+                              backgroundColor: const Color(
+                                0xFF00674F,
+                              ).withValues(alpha: 0.12),
+                              child: Text(
+                                initial,
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF00674F),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFF00674F,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                _roleLabel(assignedRole),
+                                style: const TextStyle(
+                                  color: Color(0xFF00674F),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ] else ...[
+                      Text(
+                        "Assign role-based access to a new choir executive",
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
 
-                  // EMAIL
-                  TextFormField(
-                    controller: emailCtrl,
-                    decoration: const InputDecoration(
-                      labelText: "Email",
-                      prefixIcon: Icon(Icons.email),
+                    const Text(
+                      "Profile Details",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
-                    validator: (v) => v!.isEmpty ? "Required" : null,
-                    enabled: canEdit,
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
-                  // PASSWORD
-                  if (showPasswordField)
+                    // NAME
                     TextFormField(
-                      controller: passwordCtrl,
-                      obscureText: true,
+                      controller: nameCtrl,
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        labelText: isEditing
-                            ? "New Password (leave empty to keep current)"
-                            : "Password",
-                        prefixIcon: const Icon(Icons.lock),
+                        labelText: "Full Name",
+                        prefixIcon: const Icon(
+                          Icons.person_outline,
+                          color: Color(0xFF00674F),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
-                      validator: (v) {
-                        if (!isEditing && (v == null || v.isEmpty)) {
-                          return "Password required";
-                        }
-                        return null;
-                      },
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? "Required" : null,
+                      enabled: canEdit,
                     ),
-                  if (showPasswordField) const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // ROLE-BASED ACCESS CONTROL DROPDOWN
-                  if (current.isChair)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(8),
+                    // EMAIL
+                    TextFormField(
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: "Login Email Address",
+                        prefixIcon: const Icon(
+                          Icons.email_outlined,
+                          color: Color(0xFF00674F),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
-                      child: DropdownButtonFormField<String>(
-                        value: assignedRole,
-                        decoration: const InputDecoration(
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? "Required" : null,
+                      enabled: canEdit,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // ROLE DROPDOWN (Editable only by Club Chair)
+                    if (current.isChair) ...[
+                      DropdownButtonFormField<String>(
+                        initialValue: assignedRole,
+                        decoration: InputDecoration(
                           labelText: "Admin Operational Role",
-                          border: InputBorder.none,
+                          prefixIcon: const Icon(
+                            Icons.admin_panel_settings_outlined,
+                            color: Color(0xFF00674F),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                         items: const [
                           DropdownMenuItem(
@@ -168,69 +266,234 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                           }
                         },
                       ),
-                    ),
-
-                  const SizedBox(height: 24),
-
-                  // SUBMIT BUTTON
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).primaryColor,
-                        foregroundColor: Colors.white,
+                      const SizedBox(height: 20),
+                    ],
+                    // CREDENTIALS & PASSWORD SECTION
+                    if (!isEditing) ...[
+                      TextFormField(
+                        controller: passwordCtrl,
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
+                          labelText: "Initial Password",
+                          prefixIcon: const Icon(
+                            Icons.lock_outline,
+                            color: Color(0xFF00674F),
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscurePassword
+                                  ? CupertinoIcons.eye
+                                  : CupertinoIcons.eye_slash,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        validator: (v) {
+                          if (v == null || v.length < 6) {
+                            return "Minimum 6 characters required";
+                          }
+                          return null;
+                        },
                       ),
-                      onPressed: canEdit
-                          ? () async {
-                              if (!_formKey.currentState!.validate()) return;
-
-                              final admin = AdminUser(
-                                id: widget.admin?.id ?? "",
-                                name: nameCtrl.text.trim(),
-                                email: emailCtrl.text.trim(),
-                                role: assignedRole, // Updated field
-                                createdAt:
-                                    widget.admin?.createdAt ?? DateTime.now(),
-                              );
-
-                              final newPassword =
-                                  passwordCtrl.text.trim().isEmpty
-                                      ? null
-                                      : passwordCtrl.text.trim();
-
-                              String? result;
-
-                              if (isEditing) {
-                                result = await provider.updateAdmin(
-                                  admin,
-                                  newPassword: newPassword,
+                    ] else if (canEdit) ...[
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.16),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            SwitchListTile(
+                              title: const Text(
+                                "Change Login Password",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              subtitle: const Text(
+                                "Update your sign-in credentials",
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              activeThumbColor: const Color(0xFF00674F),
+                              value: _changePasswordExpanded,
+                              onChanged: (val) {
+                                setState(() {
+                                  _changePasswordExpanded = val;
+                                  if (!val) {
+                                    passwordCtrl.clear();
+                                    confirmPasswordCtrl.clear();
+                                  }
+                                });
+                              },
+                            ),
+                            if (_changePasswordExpanded)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  4,
+                                  16,
+                                  16,
+                                ),
+                                child: Column(
+                                  children: [
+                                    TextFormField(
+                                      controller: passwordCtrl,
+                                      obscureText: _obscurePassword,
+                                      decoration: InputDecoration(
+                                        labelText: "New Password",
+                                        prefixIcon: const Icon(
+                                          Icons.lock_outline,
+                                          color: Color(0xFF00674F),
+                                        ),
+                                        suffixIcon: IconButton(
+                                          icon: Icon(
+                                            _obscurePassword
+                                                ? CupertinoIcons.eye
+                                                : CupertinoIcons.eye_slash,
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _obscurePassword =
+                                                !_obscurePassword,
+                                          ),
+                                        ),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (v) {
+                                        if (_changePasswordExpanded &&
+                                            (v == null || v.length < 6)) {
+                                          return "Minimum 6 characters required";
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextFormField(
+                                      controller: confirmPasswordCtrl,
+                                      obscureText: _obscurePassword,
+                                      decoration: InputDecoration(
+                                        labelText: "Confirm New Password",
+                                        prefixIcon: const Icon(
+                                          Icons.lock_reset,
+                                          color: Color(0xFF00674F),
+                                        ),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (v) {
+                                        if (_changePasswordExpanded &&
+                                            v != passwordCtrl.text) {
+                                          return "Passwords do not match";
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 28),
+                    // SUBMIT BUTTON
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF00674F),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: (canEdit && !_isSaving)
+                            ? () async {
+                                if (!_formKey.currentState!.validate()) return;
+                                setState(() => _isSaving = true);
+                                final updatedAdmin = AdminUser(
+                                  id: widget.admin?.id ?? "",
+                                  name: nameCtrl.text.trim(),
+                                  email: emailCtrl.text.trim(),
+                                  role: assignedRole,
+                                  createdAt:
+                                      widget.admin?.createdAt ?? DateTime.now(),
                                 );
-                              } else {
-                                result = await provider.createAdmin(
-                                  admin,
-                                  passwordCtrl.text.trim(),
-                                );
+                                final newPassword =
+                                    (_changePasswordExpanded &&
+                                        passwordCtrl.text.trim().isNotEmpty)
+                                    ? passwordCtrl.text.trim()
+                                    : (!isEditing
+                                          ? passwordCtrl.text.trim()
+                                          : null);
+                                String? result;
+                                if (isEditing) {
+                                  result = await provider.updateAdmin(
+                                    updatedAdmin,
+                                    newPassword: newPassword,
+                                  );
+                                } else {
+                                  result = await provider.createAdmin(
+                                    updatedAdmin,
+                                    passwordCtrl.text.trim(),
+                                  );
+                                }
+                                if (!mounted) return;
+                                setState(() => _isSaving = false);
+                                if (result == null) {
+                                  _showSnackBar(
+                                    isSelf
+                                        ? "Your profile & credentials have been updated!"
+                                        : (isEditing
+                                              ? "Admin updated successfully"
+                                              : "Admin created successfully"),
+                                    true,
+                                  );
+                                  Navigator.pop(context);
+                                } else {
+                                  _showSnackBar(result, false);
+                                }
                               }
-
-                              if (!mounted) return;
-
-                              if (result == null) {
-                                _showSnackBar(
-                                  isEditing
-                                      ? "Admin updated successfully"
-                                      : "Admin created successfully",
-                                  true,
-                                );
-                                Navigator.pop(context);
-                              } else {
-                                _showSnackBar(result, false);
-                              }
-                            }
-                          : null,
-                      child: Text(isEditing ? "Update Admin" : "Create Admin"),
+                            : null,
+                        icon: _isSaving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(CupertinoIcons.checkmark_alt),
+                        label: Text(
+                          isSelf
+                              ? "Save My Profile"
+                              : (isEditing ? "Update Admin" : "Create Admin"),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

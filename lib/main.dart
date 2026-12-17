@@ -19,9 +19,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
   await Hive.initFlutter();
@@ -43,7 +41,9 @@ class SongLyricsApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AnnouncementsProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(
-            create: (_) => PushNotificationProvider(), lazy: false),
+          create: (_) => PushNotificationProvider(),
+          lazy: false,
+        ),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
@@ -108,9 +108,10 @@ class _StartupScreenState extends State<StartupScreen> {
           children: [
             CircularProgressIndicator(color: Color(0xFF00674F)),
             SizedBox(height: 16),
-            Text("Loading Soche Fam...",
-                style:
-                    TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+            Text(
+              "Loading Soche Fam...",
+              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),

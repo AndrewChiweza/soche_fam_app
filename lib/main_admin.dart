@@ -69,7 +69,10 @@ class _AdminWebStartupGateState extends State<_AdminWebStartupGate> {
   @override
   void initState() {
     super.initState();
-    _restoreAdminSession();
+    // Defer navigation until after the first frame completes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restoreAdminSession();
+    });
   }
 
   Future<void> _restoreAdminSession() async {

@@ -12,182 +12,256 @@ class AdminManageAdminsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AdminsProvider>();
+    final bool isDesktop = MediaQuery.of(context).size.width >= 850;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        elevation: 0,
         leading: IconButton(
           icon: const Icon(CupertinoIcons.chevron_left),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text("Manage Admin Users"),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        elevation: 0,
+        title: const Text(
+          "Manage Admin Users",
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        centerTitle: !isDesktop,
       ),
       floatingActionButton: provider.currentAdmin?.isChair == true
-          ? FloatingActionButton(
+          ? FloatingActionButton.extended(
+              backgroundColor: const Color(0xFF00674F),
+              foregroundColor: Colors.white,
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => const AdminAdminFormScreen()),
+                    builder: (_) => const AdminAdminFormScreen(),
+                  ),
                 );
               },
-              backgroundColor: Theme.of(context).cardColor,
-              child: const Icon(CupertinoIcons.person_add),
+              icon: const Icon(CupertinoIcons.person_add),
+              label: const Text(
+                "New Admin",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             )
           : null,
-      body: StreamBuilder<List<AdminUser>>(
-        stream: provider.streamAdmins(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-                child: Text("Error fetching records: ${snapshot.error}"));
-          }
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: StreamBuilder<List<AdminUser>>(
+            stream: provider.streamAdmins(),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text("Error fetching records: ${snapshot.error}"),
+                );
+              }
 
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF00674F)));
-          }
+              if (snapshot.connectionState == ConnectionState.waiting ||
+                  !snapshot.hasData) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF00674F)),
+                );
+              }
 
-          if (!snapshot.hasData) {
-            return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF00674F)));
-          }
+              final admins = snapshot.data!;
+              final current = provider.currentAdmin;
 
-          final admins = snapshot.data!;
-          final current = provider.currentAdmin;
-
-          if (current == null) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(color: Color(0xFF00674F)),
-                  SizedBox(height: 12),
-                  Text("Verifying authorization profile..."),
-                ],
-              ),
-            );
-          }
-
-          if (admins.isEmpty) {
-            return const Center(
-              child: Text(
-                "No admins yet",
-                style: TextStyle(fontSize: 18, color: Colors.grey),
-              ),
-            );
-          }
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(12),
-            itemCount: admins.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (_, i) {
-              final admin = admins[i];
-              final canEdit = current.isChair || admin.id == current.id;
-
-              return Card(
-                elevation: 3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                color: Theme.of(context).cardColor,
-                child: ListTile(
-                  enabled: canEdit,
-                  title: Text(
-                    admin.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(admin.email),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+              if (current == null) {
+                return const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: admin.isChair
-                              ? Colors.amber.shade800
-                              : admin.isMusicDirector
-                                  ? Colors.blue.shade700
-                                  : Colors.teal.shade700,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          admin.isChair
-                              ? "Chair"
-                              : admin.isMusicDirector
-                                  ? "Music"
-                                  : "Treasurer",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      if (current.isChair && admin.id != current.id) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(CupertinoIcons.trash,
-                              color: Colors.redAccent),
-                          onPressed: () async {
-                            final confirmDelete = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text("Remove Admin"),
-                                content: Text(
-                                    "Are you sure you want to delete ${admin.name} from the administrator registry?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text("Cancel"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, true),
-                                    child: const Text("Delete",
-                                        style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-
-                            if (confirmDelete == true) {
-                              final error = await context
-                                  .read<AdminsProvider>()
-                                  .deleteAdmin(admin.id);
-                              if (error != null) {
-                                AppSnackBar.showError(context, error);
-                              } else {
-                                AppSnackBar.showSuccess(context,
-                                    "Admin profile removed successfully.");
-                              }
-                            }
-                          },
-                        ),
-                      ],
+                      CircularProgressIndicator(color: Color(0xFF00674F)),
+                      SizedBox(height: 12),
+                      Text("Verifying authorization profile..."),
                     ],
                   ),
-                  onTap: canEdit
-                      ? () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  AdminAdminFormScreen(admin: admin),
-                            ),
-                          );
-                        }
-                      : null,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
+                );
+              }
+
+              if (admins.isEmpty) {
+                return const Center(
+                  child: Text(
+                    "No admins yet",
+                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                  ),
+                );
+              }
+
+              if (isDesktop) {
+                return GridView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 80),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 3.4,
+                  ),
+                  itemCount: admins.length,
+                  itemBuilder: (_, i) =>
+                      _buildAdminCard(context, admins[i], current),
+                );
+              }
+
+              return ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                itemCount: admins.length,
+                itemBuilder: (_, i) =>
+                    _buildAdminCard(context, admins[i], current),
               );
             },
-          );
-        },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdminCard(
+    BuildContext context,
+    AdminUser admin,
+    AdminUser current,
+  ) {
+    final canEdit = current.isChair || admin.id == current.id;
+    final String initial = admin.name.isNotEmpty
+        ? admin.name[0].toUpperCase()
+        : 'A';
+    final Color roleColor = admin.isChair
+        ? Colors.amber.shade800
+        : admin.isMusicDirector
+        ? Colors.blue.shade700
+        : Colors.teal.shade700;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.14)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(
+        child: ListTile(
+          enabled: canEdit,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 8,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: roleColor.withValues(alpha: 0.14),
+            child: Text(
+              initial,
+              style: TextStyle(color: roleColor, fontWeight: FontWeight.bold),
+            ),
+          ),
+          title: Text(
+            admin.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          subtitle: Text(
+            admin.email,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: roleColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  admin.isChair
+                      ? "Chair"
+                      : admin.isMusicDirector
+                      ? "Music"
+                      : "Treasurer",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              if (current.isChair && admin.id != current.id) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: "Remove Admin",
+                  icon: const Icon(
+                    CupertinoIcons.trash,
+                    color: Colors.redAccent,
+                  ),
+                  onPressed: () async {
+                    final confirmDelete = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text("Remove Admin"),
+                        content: Text(
+                          "Are you sure you want to delete ${admin.name} from the administrator registry?",
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text("Cancel"),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text(
+                              "Delete",
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (confirmDelete == true && context.mounted) {
+                      final error = await context
+                          .read<AdminsProvider>()
+                          .deleteAdmin(admin.id);
+                      if (!context.mounted) return;
+                      if (error != null) {
+                        AppSnackBar.showError(context, error);
+                      } else {
+                        AppSnackBar.showSuccess(
+                          context,
+                          "Admin profile removed successfully.",
+                        );
+                      }
+                    }
+                  },
+                ),
+              ],
+            ],
+          ),
+          onTap: canEdit
+              ? () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AdminAdminFormScreen(admin: admin),
+                    ),
+                  );
+                }
+              : null,
+        ),
       ),
     );
   }

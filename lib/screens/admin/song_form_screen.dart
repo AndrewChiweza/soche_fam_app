@@ -21,6 +21,7 @@ class _SongFormScreenState extends State<SongFormScreen> {
   final TextEditingController _lyricsController = TextEditingController();
 
   bool isEditing = false;
+  bool _isSaving = false;
   String? songId;
 
   @override
@@ -38,22 +39,17 @@ class _SongFormScreenState extends State<SongFormScreen> {
   InputDecoration _input(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: Theme.of(context).cardColor,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
+      prefixIcon: Icon(icon, color: const Color(0xFF00674F)),
+      alignLabelWithHint: true,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     );
   }
 
-  /// Helper method for showing success snackbars
   void _showSuccessSnackbar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: Colors.green,
+        backgroundColor: const Color(0xFF00674F),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -65,6 +61,8 @@ class _SongFormScreenState extends State<SongFormScreen> {
   Future<void> _saveSong() async {
     if (!_formKey.currentState!.validate()) return;
 
+    setState(() => _isSaving = true);
+
     final song = Song(
       id: songId ?? "",
       title: _titleController.text.trim(),
@@ -74,104 +72,129 @@ class _SongFormScreenState extends State<SongFormScreen> {
 
     if (isEditing) {
       await _firestore.updateSong(songId!, song);
+      if (!mounted) return;
       _showSuccessSnackbar("Song updated successfully!");
     } else {
       await _firestore.addSong(song);
+      if (!mounted) return;
       _showSuccessSnackbar("Song added successfully!");
     }
 
-    // Close the screen after showing the snackbar
-    Future.delayed(const Duration(milliseconds: 500), () {
-      Navigator.pop(context);
+    Future.delayed(const Duration(milliseconds: 400), () {
+      if (mounted) Navigator.pop(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          /// 🔷 APP BAR
-          SliverAppBar(
-            pinned: true,
-            elevation: 2,
-            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(24),
-                bottomRight: Radius.circular(24),
-              ),
-            ),
-            leading: IconButton(
-              icon: const Icon(CupertinoIcons.chevron_left),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              isEditing ? "Edit Song" : "Add Song",
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            centerTitle: true,
-          ),
+    final bool isDesktop = MediaQuery.of(context).size.width >= 750;
 
-          /// 📝 FORM
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverToBoxAdapter(
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.chevron_left),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          isEditing ? "Edit Song Lyrics" : "Add New Song",
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        centerTitle: !isDesktop,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 740),
+            child: Container(
+              padding: EdgeInsets.all(isDesktop ? 32 : 20),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Form(
                 key: _formKey,
-                child: Material(
-                  elevation: 3,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        TextFormField(
-                          controller: _titleController,
-                          decoration: _input(
-                            "Song Title",
-                            CupertinoIcons.music_note,
-                          ),
-                          validator: (v) => v!.isEmpty ? "Required" : null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _lyricsController,
-                          maxLines: 12,
-                          decoration: _input(
-                            "Lyrics",
-                            CupertinoIcons.doc_text,
-                          ),
-                          validator: (v) => v!.isEmpty ? "Required" : null,
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _saveSong,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.primaryGreen,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            child: Text(
-                              isEditing ? "Update Song" : "Add Song",
-                              style: const TextStyle(
-                                  fontSize: 16, color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isEditing
+                          ? "Update hymn title or lyrics below"
+                          : "Enter song details to publish to all member phones",
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _titleController,
+                      decoration: _input(
+                        "Song Title (e.g., 21 - Amazing Grace)",
+                        CupertinoIcons.music_note,
+                      ),
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? "Required" : null,
+                    ),
+                    const SizedBox(height: 18),
+                    TextFormField(
+                      controller: _lyricsController,
+                      maxLines: 14,
+                      decoration: _input(
+                        "Full Lyrics & Chorus",
+                        CupertinoIcons.doc_text,
+                      ),
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? "Required" : null,
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _isSaving ? null : _saveSong,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryGreen,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: _isSaving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(CupertinoIcons.checkmark_alt),
+                        label: Text(
+                          isEditing ? "Update Song" : "Publish Song",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

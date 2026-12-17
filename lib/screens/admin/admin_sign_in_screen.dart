@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:soche_fam/components/app_snack_bar.dart';
@@ -8,7 +9,6 @@ import '../../providers/admins_provider.dart';
 import '../../providers/push_notify_provider.dart';
 import 'admin_panel_screen.dart';
 
-/// Maps confusing technical Firebase errors to friendly human-readable alerts
 String getHumanReadableAuthError(String rawError) {
   final lowercaseError = rawError.toLowerCase();
 
@@ -30,7 +30,7 @@ String getHumanReadableAuthError(String rawError) {
 }
 
 class AdminSignInScreen extends StatefulWidget {
-  const AdminSignInScreen({Key? key}) : super(key: key);
+  const AdminSignInScreen({super.key});
 
   @override
   State<AdminSignInScreen> createState() => _AdminSignInScreenState();
@@ -47,175 +47,241 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AdminsProvider>();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth >= 650;
+
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: true,
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.chevron_left),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        title: const Text(""),
-        centerTitle: true,
-      ),
+      backgroundColor: isDesktop
+          ? const Color(0xFFF0F4F3)
+          : Theme.of(context).scaffoldBackgroundColor,
+      appBar: kIsWeb
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: true,
+              leading: IconButton(
+                icon: const Icon(CupertinoIcons.chevron_left),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              scrolledUnderElevation: 0,
+              elevation: 0,
+            ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                /// LOGO or ICON
-                Icon(Icons.admin_panel_settings,
-                    size: 90, color: Theme.of(context).secondaryHeaderColor),
-                const SizedBox(height: 25),
-
-                /// Title
-                const Text(
-                  "Welcome Admin",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF00674F),
-                  ),
-                ),
-                const SizedBox(height: 30),
-
-                /// EMAIL FIELD
-                _inputField(
-                  controller: emailCtrl,
-                  label: "Email",
-                  prefixIcon: Icons.email_outlined,
-                  validatorMsg: "Enter your email",
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 20),
-
-                /// PASSWORD FIELD
-                _inputField(
-                  controller: passwordCtrl,
-                  label: "Password",
-                  prefixIcon: Icons.lock_outline,
-                  validatorMsg: "Enter your password",
-                  obscureText: !showPassword,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      showPassword
-                          ? CupertinoIcons.eye_slash
-                          : CupertinoIcons.eye,
-                    ),
-                    onPressed: () {
-                      setState(() => showPassword = !showPassword);
-                    },
-                  ),
-                ),
-
-                /// FORGOT PASSWORD TRIGGER LINK
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: TextButton(
-                      onPressed: () async {
-                        if (emailCtrl.text.trim().isEmpty) {
-                          AppSnackBar.showError(context,
-                              "Please input your email address above to receive a recovery link.");
-                          return;
-                        }
-                        setState(() => loading = true);
-                        final resetError = await provider
-                            .sendForgotPasswordEmail(emailCtrl.text.trim());
-                        setState(() => loading = false);
-
-                        if (resetError != null) {
-                          AppSnackBar.showError(
-                              context, getHumanReadableAuthError(resetError));
-                        } else {
-                          AppSnackBar.showSuccess(context,
-                              "Password recovery link sent successfully! Check your inbox.");
-                        }
-                      },
-                      child: const Text(
-                        "Forgot Password?",
-                        style: TextStyle(
-                          color: Color(0xFF00674F),
-                          fontWeight: FontWeight.w600,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Container(
+              padding: EdgeInsets.all(isDesktop ? 36 : 20),
+              decoration: isDesktop
+                  ? BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.grey.withValues(alpha: 0.15),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
                         ),
+                      ],
+                    )
+                  : null,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF00674F).withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.admin_panel_settings_rounded,
+                        size: 56,
+                        color: Color(0xFF00674F),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 15),
+                    const SizedBox(height: 20),
+                    const Text(
+                      "SOCHE FAM",
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2.0,
+                        color: Color(0xFF00674F),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      "Admin Control Portal",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Sign in to manage songs, members, and choir finances",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
 
-                /// SIGN IN BUTTON
-                loading
-                    ? const CircularProgressIndicator()
-                    : SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryGreen,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 15, horizontal: 20),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 4,
-                          ),
+                    /// EMAIL FIELD
+                    _inputField(
+                      controller: emailCtrl,
+                      label: "Email Address",
+                      prefixIcon: Icons.email_outlined,
+                      validatorMsg: "Enter your email",
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 18),
+
+                    /// PASSWORD FIELD
+                    _inputField(
+                      controller: passwordCtrl,
+                      label: "Password",
+                      prefixIcon: Icons.lock_outline,
+                      validatorMsg: "Enter your password",
+                      obscureText: !showPassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          showPassword
+                              ? CupertinoIcons.eye_slash
+                              : CupertinoIcons.eye,
+                        ),
+                        onPressed: () {
+                          setState(() => showPassword = !showPassword);
+                        },
+                      ),
+                    ),
+
+                    /// FORGOT PASSWORD TRIGGER LINK
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6.0),
+                        child: TextButton(
                           onPressed: () async {
-                            if (!_formKey.currentState!.validate()) return;
-
-                            setState(() => loading = true);
-
-                            final error = await provider.signIn(
-                              emailCtrl.text.trim(),
-                              passwordCtrl.text.trim(),
-                            );
-                            setState(() => loading = false);
-
-                            if (error != null) {
+                            if (emailCtrl.text.trim().isEmpty) {
                               AppSnackBar.showError(
-                                  context, getHumanReadableAuthError(error));
+                                context,
+                                "Please input your email address above to receive a recovery link.",
+                              );
                               return;
                             }
+                            setState(() => loading = true);
+                            final resetError = await provider
+                                .sendForgotPasswordEmail(emailCtrl.text.trim());
+                            setState(() => loading = false);
 
-                            // Save admin login state
-                            final box = Hive.box("AppPrefs");
-                            await box.put("admin_logged_in", true);
-
-                            // Subscribe in background without blocking navigation
                             if (!mounted) return;
-                            context
-                                .read<PushNotificationProvider>()
-                                .subscribeAdminToPaymentAlerts();
-
-                            // Show success snackbar
-                            AppSnackBar.showSuccess(
-                                context, "Logged in successfully!");
-
-                            // Navigate to admin panel
-                            Future.delayed(const Duration(milliseconds: 500),
-                                () {
-                              if (!mounted) return;
-                              Navigator.pushReplacement(
+                            if (resetError != null) {
+                              AppSnackBar.showError(
                                 context,
-                                MaterialPageRoute(
-                                    builder: (_) => const AdminPanelScreen()),
+                                getHumanReadableAuthError(resetError),
                               );
-                            });
+                            } else {
+                              AppSnackBar.showSuccess(
+                                context,
+                                "Password recovery link sent! Check your inbox.",
+                              );
+                            }
                           },
                           child: const Text(
-                            "Sign In",
+                            "Forgot Password?",
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: Color(0xFF00674F),
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ),
-              ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    /// SIGN IN BUTTON
+                    loading
+                        ? const CircularProgressIndicator(
+                            color: Color(0xFF00674F),
+                          )
+                        : SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.primaryGreen,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 2,
+                              ),
+                              onPressed: () async {
+                                if (!_formKey.currentState!.validate()) return;
+
+                                setState(() => loading = true);
+
+                                final error = await provider.signIn(
+                                  emailCtrl.text.trim(),
+                                  passwordCtrl.text.trim(),
+                                );
+                                setState(() => loading = false);
+
+                                if (!mounted) return;
+                                if (error != null) {
+                                  AppSnackBar.showError(
+                                    context,
+                                    getHumanReadableAuthError(error),
+                                  );
+                                  return;
+                                }
+                                final box = Hive.box("AppPrefs");
+                                await box.put("admin_logged_in", true);
+                                if (!mounted) return;
+                                context
+                                    .read<PushNotificationProvider>()
+                                    .subscribeAdminToPaymentAlerts();
+
+                                AppSnackBar.showSuccess(
+                                  context,
+                                  "Logged in successfully!",
+                                );
+                                Future.delayed(
+                                  const Duration(milliseconds: 400),
+                                  () {
+                                    if (!mounted) return;
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const AdminPanelScreen(),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: const Text(
+                                "Sign In to Dashboard",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -241,9 +307,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
         labelText: label,
         prefixIcon: Icon(prefixIcon),
         suffixIcon: suffixIcon,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
