@@ -130,7 +130,7 @@ class AdminPaymentStatsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "Target Contribution per Member: MWK ${paymentDue.amount.toStringAsFixed(0)}",
+                                "Contribution per Member: MWK ${paymentDue.amount.toStringAsFixed(0)}",
                                 style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 14,
@@ -176,7 +176,7 @@ class AdminPaymentStatsScreen extends StatelessWidget {
 
                     const SizedBox(height: 24),
                     const Text(
-                      "Fulfillment Statement Ledger",
+                      "Statement Ledger",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

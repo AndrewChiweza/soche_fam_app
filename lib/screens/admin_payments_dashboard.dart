@@ -22,7 +22,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
-          "Payments & Contributions",
+          "ContributionsDashboard",
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: !isDesktop,
@@ -64,7 +64,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
               if (docs.isEmpty) {
                 return const Center(
                   child: Text(
-                    "No contributions created yet. Tap 'New Contribution' to create one.",
+                    "No contributions created yet.",
                     style: TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                 );
@@ -264,9 +264,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text(
-                                  "Contribution removed successfully.",
-                                ),
+                                content: Text("Contribution removed!."),
                                 backgroundColor: Color(0xFF00674F),
                                 behavior: SnackBarBehavior.floating,
                               ),
@@ -373,7 +371,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          "Create New Required Payment",
+                          "Create New Contribution",
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.bold,
@@ -393,7 +391,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                       controller: titleCtrl,
                       enabled: !isPublishing,
                       decoration: InputDecoration(
-                        labelText: "Payment Title (e.g., Choir Uniforms)",
+                        labelText: "Title (e.g., Choir Uniforms)",
                         prefixIcon: const Icon(
                           CupertinoIcons.tag,
                           color: Color(0xFF00674F),
@@ -409,7 +407,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                       controller: descCtrl,
                       enabled: !isPublishing,
                       decoration: InputDecoration(
-                        labelText: "Description / Purpose",
+                        labelText: "Purpose/Desc.",
                         prefixIcon: const Icon(
                           CupertinoIcons.doc_text,
                           color: Color(0xFF00674F),
@@ -426,7 +424,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                       enabled: !isPublishing,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: "Required Amount per Member (MWK)",
+                        labelText: "Target Amount per Member (MWK)",
                         prefixIcon: const Icon(
                           CupertinoIcons.money_dollar_circle,
                           color: Color(0xFF00674F),
@@ -451,7 +449,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                                   ),
                                   SizedBox(height: 8),
                                   Text(
-                                    "Publishing & sending push alerts...",
+                                    "Publishing...",
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: Colors.grey,
@@ -529,9 +527,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                                     pushSent = true;
                                   }
                                 } catch (e) {
-                                  debugPrint(
-                                    'Broadcast notification error: $e',
-                                  );
+                                  debugPrint('notification error: $e');
                                 }
                                 if (!sheetContext.mounted) return;
                                 Navigator.pop(sheetContext);
@@ -540,7 +536,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                                   SnackBar(
                                     content: Text(
                                       pushSent
-                                          ? 'Contribution published & push notification sent to all members!'
+                                          ? 'Contribution published!'
                                           : 'Contribution saved, but push notification timed out.',
                                     ),
                                     backgroundColor: pushSent
@@ -552,7 +548,7 @@ class AdminPaymentsDashboard extends StatelessWidget {
                               },
                               icon: const Icon(CupertinoIcons.paperplane_fill),
                               label: const Text(
-                                "Publish Required Payment",
+                                "Publish Contribution",
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

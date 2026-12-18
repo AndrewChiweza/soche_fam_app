@@ -13,6 +13,8 @@ import 'providers/songs_provider.dart';
 import 'providers/favorites_provider.dart';
 import 'providers/notifications_provider.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/member_payments_list_screen.dart';
+import 'screens/notifications_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -82,9 +84,14 @@ class _StartupScreenState extends State<StartupScreen> {
 
     await Future.delayed(const Duration(milliseconds: 600));
 
-    if (isFirstLaunch) {
+    if (!mounted) return;
+    final pushProv = context.read<PushNotificationProvider>();
+    final pendingType = pushProv.pendingNotificationType;
+    pushProv.pendingNotificationType = null;
+    pushProv.isAppReady = true;
+
+    if (isFirstLaunch && pendingType == null) {
       box.put("first_launch", false);
-      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const WelcomePage()),
@@ -92,11 +99,24 @@ class _StartupScreenState extends State<StartupScreen> {
       return;
     }
 
-    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const MainTabs()),
     );
+
+    if (pendingType != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (pendingType == 'payment_due') {
+          navigatorKey.currentState?.push(
+            MaterialPageRoute(builder: (_) => const MemberPaymentsListScreen()),
+          );
+        } else {
+          navigatorKey.currentState?.push(
+            MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+          );
+        }
+      });
+    }
   }
 
   @override

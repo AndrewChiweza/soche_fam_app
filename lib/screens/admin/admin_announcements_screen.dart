@@ -41,7 +41,7 @@ class AdminAnnouncementsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
-            "Announcement deleted successfully!",
+            "Announcement deleted!",
             style: TextStyle(color: Colors.white),
           ),
           backgroundColor: const Color(0xFF00674F),
@@ -79,7 +79,7 @@ class AdminAnnouncementsScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text(
-          "New Broadcast",
+          "New Announcement",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         onPressed: () {

@@ -44,7 +44,7 @@ class MemberDetailsScreen extends StatelessWidget {
               );
 
               if (result == true && context.mounted) {
-                _showSnackbar(context, "Member updated successfully!", true);
+                _showSnackbar(context, "Member updated!", true);
               }
             },
           ),
@@ -127,7 +127,7 @@ class MemberDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  _infoTile(CupertinoIcons.mail, "Email Address", member.email),
+                  _infoTile(CupertinoIcons.mail, "Email", member.email),
                   _infoTile(
                     CupertinoIcons.checkmark_seal,
                     "Baptised Status",
@@ -234,7 +234,7 @@ class MemberDetailsScreen extends StatelessWidget {
                 Navigator.pop(dialogCtx);
                 if (!context.mounted) return;
                 Navigator.pop(context);
-                _showSnackbar(context, "Member deleted successfully!", true);
+                _showSnackbar(context, "Member deleted!", true);
               } catch (e) {
                 if (!dialogCtx.mounted) return;
                 Navigator.pop(dialogCtx);

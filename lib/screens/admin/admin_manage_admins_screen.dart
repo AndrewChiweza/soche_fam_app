@@ -76,7 +76,7 @@ class AdminManageAdminsScreen extends StatelessWidget {
                     children: [
                       CircularProgressIndicator(color: Color(0xFF00674F)),
                       SizedBox(height: 12),
-                      Text("Verifying authorization profile..."),
+                      Text("Verifying auth. profile..."),
                     ],
                   ),
                 );
@@ -214,7 +214,7 @@ class AdminManageAdminsScreen extends StatelessWidget {
                       builder: (ctx) => AlertDialog(
                         title: const Text("Remove Admin"),
                         content: Text(
-                          "Are you sure you want to delete ${admin.name} from the administrator registry?",
+                          "Are you sure you want to delete ${admin.name} as administrator?",
                         ),
                         actions: [
                           TextButton(
@@ -242,7 +242,7 @@ class AdminManageAdminsScreen extends StatelessWidget {
                       } else {
                         AppSnackBar.showSuccess(
                           context,
-                          "Admin profile removed successfully.",
+                          "Admin removed successfully.",
                         );
                       }
                     }

@@ -74,7 +74,7 @@ class _AdminSongsScreenState extends State<AdminSongsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          "Manage Choir Repertoire",
+          "Manage Songs",
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: !isDesktop,
@@ -109,7 +109,7 @@ class _AdminSongsScreenState extends State<AdminSongsScreen> {
                 ),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: "Search hymns by title or lyrics...",
+                    hintText: "Search by title or lyrics...",
                     prefixIcon: const Icon(CupertinoIcons.search),
                     filled: true,
                     fillColor: Theme.of(context).cardColor,

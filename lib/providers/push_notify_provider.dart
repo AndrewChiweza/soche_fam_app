@@ -24,6 +24,12 @@ class PushNotificationProvider with ChangeNotifier {
   final List<RemoteMessage> _messages = [];
   List<RemoteMessage> get messages => _messages;
 
+  /// Holds the notification type when tapped from a completely terminated state
+  String? pendingNotificationType;
+
+  /// Tracks whether StartupScreen has finished replacing itself with MainTabs
+  bool isAppReady = false;
+
   void clearMessages() {
     _messages.clear();
     notifyListeners();
@@ -39,7 +45,13 @@ class PushNotificationProvider with ChangeNotifier {
 
   /// Routes the user directly to Payments or Announcements based on notification type
   void _handleNotificationNavigation(Map<String, dynamic> data) {
-    final type = data['type'] ?? 'announcement';
+    final type = data['type']?.toString() ?? 'announcement';
+
+    // If StartupScreen hasn't finished mounting MainTabs yet, store for post-startup routing
+    if (!isAppReady || navigatorKey.currentState == null) {
+      pendingNotificationType = type;
+      return;
+    }
 
     if (type == 'payment_due') {
       navigatorKey.currentState?.push(
@@ -54,13 +66,6 @@ class PushNotificationProvider with ChangeNotifier {
 
   Future<void> _initNotifications() async {
     try {
-      await _fcm.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      // Declared outside the if-block so onMessage can reference it safely
       const AndroidNotificationChannel channel = AndroidNotificationChannel(
         'soche_fam_alerts',
         'Soche Fam Announcements & Alerts',
@@ -70,11 +75,14 @@ class PushNotificationProvider with ChangeNotifier {
       );
 
       if (!kIsWeb) {
+        await _fcm.requestPermission(alert: true, badge: true, sound: true);
+
         await _fcm.subscribeToTopic('all_members');
 
         await _localNotifications
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
+              AndroidFlutterLocalNotificationsPlugin
+            >()
             ?.createNotificationChannel(channel);
 
         const AndroidInitializationSettings androidSettings =
@@ -98,9 +106,7 @@ class PushNotificationProvider with ChangeNotifier {
       // 3. Handle taps when app was completely closed (terminated)
       final initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
-        Future.delayed(const Duration(milliseconds: 500), () {
-          _handleNotificationNavigation(initialMessage.data);
-        });
+        _handleNotificationNavigation(initialMessage.data);
       }
 
       // 4. Listen for incoming foreground messages
@@ -160,11 +166,7 @@ class PushNotificationProvider with ChangeNotifier {
       await http.post(
         Uri.parse('$_backendUrl/notify-members'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'title': title,
-          'body': body,
-          'type': type,
-        }),
+        body: jsonEncode({'title': title, 'body': body, 'type': type}),
       );
     } catch (e) {
       debugPrint("Failed to trigger broadcast push: $e");

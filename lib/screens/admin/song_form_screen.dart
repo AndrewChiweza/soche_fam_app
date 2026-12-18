@@ -73,11 +73,11 @@ class _SongFormScreenState extends State<SongFormScreen> {
     if (isEditing) {
       await _firestore.updateSong(songId!, song);
       if (!mounted) return;
-      _showSuccessSnackbar("Song updated successfully!");
+      _showSuccessSnackbar("Song updated!");
     } else {
       await _firestore.addSong(song);
       if (!mounted) return;
-      _showSuccessSnackbar("Song added successfully!");
+      _showSuccessSnackbar("Song added!");
     }
 
     Future.delayed(const Duration(milliseconds: 400), () {
@@ -128,9 +128,7 @@ class _SongFormScreenState extends State<SongFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isEditing
-                          ? "Update hymn title or lyrics below"
-                          : "Enter song details to publish to all member phones",
+                      isEditing ? "Update title or lyrics " : "Publish song",
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 14,
@@ -140,7 +138,7 @@ class _SongFormScreenState extends State<SongFormScreen> {
                     TextFormField(
                       controller: _titleController,
                       decoration: _input(
-                        "Song Title (e.g., 21 - Amazing Grace)",
+                        "Song Title",
                         CupertinoIcons.music_note,
                       ),
                       validator: (v) =>

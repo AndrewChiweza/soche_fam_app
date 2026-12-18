@@ -107,9 +107,9 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      "SOCHE FAM",
+                      "SOCHE",
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 2.0,
                         color: Color(0xFF00674F),
@@ -117,7 +117,8 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      "Admin Control Portal",
+                      "Future Adventist Men Management",
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -125,7 +126,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "Sign in to manage songs, members, and choir finances",
+                      "Jesus is coming again! Maranatha!",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -137,7 +138,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                     /// EMAIL FIELD
                     _inputField(
                       controller: emailCtrl,
-                      label: "Email Address",
+                      label: "Email",
                       prefixIcon: Icons.email_outlined,
                       validatorMsg: "Enter your email",
                       keyboardType: TextInputType.emailAddress,
@@ -173,7 +174,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                             if (emailCtrl.text.trim().isEmpty) {
                               AppSnackBar.showError(
                                 context,
-                                "Please input your email address above to receive a recovery link.",
+                                "Input email address for recovery link.",
                               );
                               return;
                             }
@@ -196,7 +197,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                             }
                           },
                           child: const Text(
-                            "Forgot Password?",
+                            "Forgot password?",
                             style: TextStyle(
                               color: Color(0xFF00674F),
                               fontWeight: FontWeight.w600,
@@ -251,10 +252,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                                     .read<PushNotificationProvider>()
                                     .subscribeAdminToPaymentAlerts();
 
-                                AppSnackBar.showSuccess(
-                                  context,
-                                  "Logged in successfully!",
-                                );
+                                AppSnackBar.showSuccess(context, "Logged in!");
                                 Future.delayed(
                                   const Duration(milliseconds: 400),
                                   () {
@@ -270,7 +268,7 @@ class _AdminSignInScreenState extends State<AdminSignInScreen> {
                                 );
                               },
                               child: const Text(
-                                "Sign In to Dashboard",
+                                "LOGIN",
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

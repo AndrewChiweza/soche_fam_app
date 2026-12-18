@@ -50,8 +50,10 @@ class InfoScreen extends StatelessWidget {
               builder: (context, constraints) {
                 final top = constraints.biggest.height;
                 final collapseFactor =
-                    ((top - kToolbarHeight) / (140 - kToolbarHeight))
-                        .clamp(0.0, 1.0);
+                    ((top - kToolbarHeight) / (140 - kToolbarHeight)).clamp(
+                      0.0,
+                      1.0,
+                    );
 
                 return Stack(
                   children: [
@@ -103,10 +105,7 @@ class InfoScreen extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   "Version 1.0.0",
-                  style: TextStyle(
-                    color: Colors.grey.shade700,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
@@ -148,22 +147,29 @@ class InfoScreen extends StatelessWidget {
                         icon: Icons.help_outline,
                         title: "Help or Feedback",
                         onTap: () async {
-                          final email =
-                              Uri.encodeComponent("andrewchiwz@gmail.com");
+                          final email = Uri.encodeComponent(
+                            "andrewchiwz@gmail.com",
+                          );
                           final subject = Uri.encodeComponent(
-                              "SOCHE FAM songs App feedback");
+                            "SOCHE FAM songs App feedback",
+                          );
                           final body = Uri.encodeComponent(
-                              "Hi Andrew, I have this feedback on Soche Fam Songs app:... ");
+                            "Hi Andrew, I have this feedback on Soche Fam Songs app:... ",
+                          );
                           final Uri mail = Uri.parse(
-                              "mailto:$email?subject=$subject&body=$body");
+                            "mailto:$email?subject=$subject&body=$body",
+                          );
 
                           if (await canLaunchUrl(mail)) {
-                            await launchUrl(mail,
-                                mode: LaunchMode.externalApplication);
+                            await launchUrl(
+                              mail,
+                              mode: LaunchMode.externalApplication,
+                            );
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content: Text('Could not open email app')),
+                                content: Text('Could not open email app'),
+                              ),
                             );
                           }
                         },
@@ -222,9 +228,9 @@ class InfoScreen extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       trailing: Icon(
         CupertinoIcons.chevron_forward,

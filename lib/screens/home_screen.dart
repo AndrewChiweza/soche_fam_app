@@ -66,8 +66,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 final top = constraints.biggest.height;
                 // How collapsed the app bar is (0 = fully collapsed, 1 = fully expanded)
                 final collapseFactor =
-                    ((top - kToolbarHeight) / (140 - kToolbarHeight))
-                        .clamp(0.0, 1.0);
+                    ((top - kToolbarHeight) / (140 - kToolbarHeight)).clamp(
+                      0.0,
+                      1.0,
+                    );
 
                 return Stack(
                   children: [
@@ -75,8 +77,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
                       title: GestureDetector(
                         onLongPress: () async {
-                          final Uri adminWebUrl =
-                              Uri.parse('https://onrender.com');
+                          final Uri adminWebUrl = Uri.parse(
+                            'https://soche-fam-admin.onrender.com',
+                          );
                           if (await canLaunchUrl(adminWebUrl)) {
                             await launchUrl(
                               adminWebUrl,
@@ -87,7 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                    'Could not open the Admin Web Portal.'),
+                                  'Could not open the Admin Web Portal.',
+                                ),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -209,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Icon(Icons.person_add_outlined),
                         SizedBox(width: 8),
-                        Text("Registration"),
+                        Text("Membership"),
                       ],
                     ),
                   ),
@@ -219,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Icon(CupertinoIcons.creditcard, size: 22),
                         SizedBox(width: 8),
-                        Text("Pay Contribution"),
+                        Text("Contributions"),
                       ],
                     ),
                   ),
@@ -233,41 +237,30 @@ class _HomeScreenState extends State<HomeScreen> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, i) {
-                  final song = songs[i];
+              delegate: SliverChildBuilderDelegate((context, i) {
+                final song = songs[i];
 
-                  return Column(
-                    children: [
-                      if (i != 0)
-                        const Divider(
-                          height: 0.2,
-                          indent: 0,
-                          endIndent: 0,
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: SongTile(
-                          song: song,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => LyricsScreen(songId: song.id),
-                            ),
+                return Column(
+                  children: [
+                    if (i != 0)
+                      const Divider(height: 0.2, indent: 0, endIndent: 0),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: SongTile(
+                        song: song,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => LyricsScreen(songId: song.id),
                           ),
                         ),
                       ),
-                      if (i != songs.length - 1)
-                        const Divider(
-                          height: 0.2,
-                          indent: 0,
-                          endIndent: 0,
-                        ),
-                    ],
-                  );
-                },
-                childCount: songs.length,
-              ),
+                    ),
+                    if (i != songs.length - 1)
+                      const Divider(height: 0.2, indent: 0, endIndent: 0),
+                  ],
+                );
+              }, childCount: songs.length),
             ),
           ),
         ],
@@ -285,7 +278,7 @@ class _SongSearchDelegate extends SearchDelegate<String> {
   _SongSearchDelegate(this.provider);
 
   @override
-  String? get searchFieldLabel => "Type song title or number...";
+  String? get searchFieldLabel => "search by title or number...";
 
   @override
   TextStyle? get searchFieldStyle => const TextStyle(fontSize: 16);
@@ -392,20 +385,24 @@ class _SongSearchDelegate extends SearchDelegate<String> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(CupertinoIcons.search_circle,
-                size: 68, color: Colors.grey),
+            const Icon(
+              CupertinoIcons.search_circle,
+              size: 68,
+              color: Colors.grey,
+            ),
             const SizedBox(height: 12),
             Text(
-              "No results found for '$query'",
+              "Cannot find '$query'",
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black87,
-                  fontWeight: FontWeight.bold),
+                fontSize: 16,
+                color: Colors.black87,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
-              "Verify your spelling parameters or try searching for another hymn keyword or number.",
+              "verify title, number or spelling.",
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.3),
             ),

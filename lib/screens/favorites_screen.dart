@@ -15,15 +15,10 @@ class FavoritesScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Colors.green,
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
+        content: Text(message, style: const TextStyle(color: Colors.white)),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -53,8 +48,10 @@ class FavoritesScreen extends StatelessWidget {
               builder: (context, constraints) {
                 final top = constraints.biggest.height;
                 final collapseFactor =
-                    ((top - kToolbarHeight) / (140 - kToolbarHeight))
-                        .clamp(0.0, 1.0);
+                    ((top - kToolbarHeight) / (140 - kToolbarHeight)).clamp(
+                      0.0,
+                      1.0,
+                    );
 
                 return Stack(
                   children: [
@@ -92,7 +89,8 @@ class FavoritesScreen extends StatelessWidget {
                       builder: (_) => AlertDialog(
                         title: const Text("Clear Favorites"),
                         content: const Text(
-                            "Are you sure you want to remove all favorites?"),
+                          "Are you sure you want to remove all favorites?",
+                        ),
                         backgroundColor: Theme.of(context).cardColor,
                         actions: [
                           TextButton(
@@ -112,7 +110,7 @@ class FavoritesScreen extends StatelessWidget {
 
                               _showSnackBar(
                                 context,
-                                "All favorites songs removed!",
+                                "All favorite songs removed!",
                               );
                             },
                           ),
@@ -135,66 +133,57 @@ class FavoritesScreen extends StatelessWidget {
               ),
             )
           else
-
             /// FAVORITES LIST
             SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 12,
-                horizontal: 12,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, i) {
-                    final song = favSongs[i];
-                    final isFav = favProv.isFavorite(song.id);
+                delegate: SliverChildBuilderDelegate((context, i) {
+                  final song = favSongs[i];
+                  final isFav = favProv.isFavorite(song.id);
 
-                    return Column(
-                      children: [
-                        if (i != 0) const Divider(height: 0.2),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: GestureDetector(
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => LyricsScreen(songId: song.id),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    song.title,
-                                    style:
-                                        Theme.of(context).textTheme.bodyLarge,
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: Icon(
-                                    isFav
-                                        ? CupertinoIcons.heart_fill
-                                        : CupertinoIcons.heart,
-                                    color: Colors.red,
-                                  ),
-                                  onPressed: () {
-                                    favProv.toggleFavorite(song.id);
-
-                                    _showSnackBar(
-                                      context,
-                                      "Song removed from favorites",
-                                    );
-                                  },
-                                ),
-                              ],
+                  return Column(
+                    children: [
+                      if (i != 0) const Divider(height: 0.2),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LyricsScreen(songId: song.id),
                             ),
                           ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  song.title,
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                ),
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  isFav
+                                      ? CupertinoIcons.heart_fill
+                                      : CupertinoIcons.heart,
+                                  color: Colors.red,
+                                ),
+                                onPressed: () {
+                                  favProv.toggleFavorite(song.id);
+
+                                  _showSnackBar(
+                                    context,
+                                    "Song removed from favorites",
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                        if (i != favSongs.length - 1)
-                          const Divider(height: 0.2),
-                      ],
-                    );
-                  },
-                  childCount: favSongs.length,
-                ),
+                      ),
+                      if (i != favSongs.length - 1) const Divider(height: 0.2),
+                    ],
+                  );
+                }, childCount: favSongs.length),
               ),
             ),
         ],

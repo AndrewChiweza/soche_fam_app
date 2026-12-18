@@ -209,7 +209,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     required Color accentColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(18),
@@ -251,7 +251,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                fontSize: 26,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.5,
               ),
@@ -380,24 +380,31 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
-        title: const Row(
+        title: Row(
           children: [
-            Icon(CupertinoIcons.music_note_2, color: Color(0xFF00674F)),
-            SizedBox(width: 10),
-            Text(
-              "SOCHE FAM — Admin Console",
-              style: TextStyle(fontWeight: FontWeight.bold),
+            const Icon(CupertinoIcons.music_note_2, color: Color(0xFF00674F)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isDesktop ? "FAM Admin" : "FAM Admin",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: isDesktop ? 20 : 17,
+                ),
+              ),
             ),
           ],
         ),
         actions: [
           if (_isExporting)
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 12),
               child: Center(
                 child: SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: 18,
+                  height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: Color(0xFF00674F),
@@ -412,13 +419,16 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => AdminAdminFormScreen(admin: admin),
+                    builder: (_) => AdminAdminFormScreen(admin: admin),
                   ),
                 );
               }
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 10 : 4,
+                vertical: 4,
+              ),
               decoration: BoxDecoration(
                 color: const Color(0xFF00674F).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(24),
@@ -458,10 +468,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 4),
           IconButton(
-            tooltip: "Sign Out",
-            icon: const Icon(Icons.logout),
+            tooltip: "Logout",
+            icon: const Icon(Icons.logout, size: 21),
             onPressed: () async {
               context
                   .read<PushNotificationProvider>()
@@ -474,9 +484,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               Navigator.pushReplacementNamed(context, '/admin-sign-in');
             },
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 6),
         ],
       ),
+
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.symmetric(
@@ -512,7 +523,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            "Welcome back, ${admin?.name ?? 'Administrator'}",
+                            "Welcome Back, ${admin?.name ?? 'Administrator'}",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 22,
@@ -543,48 +554,48 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                                   ),
                                 ),
                               ),
-                              InkWell(
-                                onTap: () {
-                                  if (admin != null) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            AdminAdminFormScreen(admin: admin),
-                                      ),
-                                    );
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        CupertinoIcons.person_crop_circle,
-                                        size: 14,
-                                        color: Color(0xFF00674F),
-                                      ),
-                                      SizedBox(width: 6),
-                                      Text(
-                                        "Edit Profile & Password",
-                                        style: TextStyle(
-                                          color: Color(0xFF00674F),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              // InkWell(
+                              //   onTap: () {
+                              //     if (admin != null) {
+                              //       Navigator.push(
+                              //         context,
+                              //         MaterialPageRoute(
+                              //           builder: (_) =>
+                              //               AdminAdminFormScreen(admin: admin),
+                              //         ),
+                              //       );
+                              //     }
+                              //   },
+                              //   child: Container(
+                              //     padding: const EdgeInsets.symmetric(
+                              //       horizontal: 12,
+                              //       vertical: 4,
+                              //     ),
+                              //     decoration: BoxDecoration(
+                              //       color: Colors.white,
+                              //       borderRadius: BorderRadius.circular(20),
+                              //     ),
+                              //     child: const Row(
+                              //       mainAxisSize: MainAxisSize.min,
+                              //       children: [
+                              //         Icon(
+                              //           CupertinoIcons.person_crop_circle,
+                              //           size: 14,
+                              //           color: Color(0xFF00674F),
+                              //         ),
+                              //         SizedBox(width: 6),
+                              //         Text(
+                              //           "Edit Profile & Password",
+                              //           style: TextStyle(
+                              //             color: Color(0xFF00674F),
+                              //             fontSize: 12,
+                              //             fontWeight: FontWeight.bold,
+                              //           ),
+                              //         ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],
@@ -610,8 +621,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                               const SizedBox(width: 10),
                               Text(
                                 _registrationOpen
-                                    ? "Intake: Open"
-                                    : "Intake: Locked",
+                                    ? "Membership: Open"
+                                    : "Membership: Locked",
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,
@@ -630,10 +641,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Text(
-                  "Live Choir KPIs & Analytics",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
+                // const Text(
+                //   "Live Choir KPIs & Analytics",
+                //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                // ),
                 const SizedBox(height: 14),
                 // Role-Filtered KPI Grid
                 StreamBuilder(
@@ -685,24 +696,24 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                                       accentColor: const Color(0xFF00674F),
                                     ),
                                   _kpiCard(
-                                    label: "Registered Members",
+                                    label: "Membership",
                                     value: memberCount.toString(),
-                                    subtitle: "Active choir roster",
+                                    subtitle: "Registered Members",
                                     icon: CupertinoIcons.person_3_fill,
                                     accentColor: Colors.blue.shade700,
                                   ),
                                   if (canManageMusic)
                                     _kpiCard(
-                                      label: "Choir Repertoire",
+                                      label: "Songs",
                                       value: songCount.toString(),
-                                      subtitle: "Hymns & songs stored",
+                                      subtitle: "Songs Recorded",
                                       icon: CupertinoIcons.music_albums_fill,
                                       accentColor: Colors.purple.shade700,
                                     ),
                                   _kpiCard(
                                     label: "Announcements",
                                     value: annCount.toString(),
-                                    subtitle: "Broadcasts published",
+                                    subtitle: "Published",
                                     icon: CupertinoIcons.bell_fill,
                                     accentColor: Colors.orange.shade800,
                                   ),
@@ -750,7 +761,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           ),
                           SizedBox(width: 8),
                           Text(
-                            "Generate & Export Choir Reports (CSV / Excel)",
+                            "Generate Reports",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -760,7 +771,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        "Download real-time spreadsheets permitted for your executive role.",
+                        "Download & Export in Excel/CSV format",
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 13,
@@ -773,25 +784,25 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                         children: [
                           if (canManageFinance)
                             _reportButton(
-                              "Payments Ledger",
+                              "Contributions Ledger",
                               CupertinoIcons.creditcard,
-                              "Payments",
+                              "All Contributions made by Members",
                             ),
                           _reportButton(
-                            "Members Roster",
+                            "Membership Ledger",
                             CupertinoIcons.person_2,
-                            "Members",
+                            "All Registered Members",
                           ),
                           if (canManageMusic)
                             _reportButton(
-                              "Songbook Archive",
+                              "Songbook",
                               CupertinoIcons.music_note,
-                              "Songs",
+                              "All Songs",
                             ),
                           _reportButton(
-                            "Announcements Log",
-                            CupertinoIcons.speaker_2,
                             "Announcements",
+                            CupertinoIcons.speaker_2,
+                            "All Notifications & Alerts",
                           ),
                         ],
                       ),
@@ -800,7 +811,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 ),
                 const SizedBox(height: 28),
                 const Text(
-                  "Authorized Management Modules",
+                  "Management Modules",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 14),
@@ -817,33 +828,33 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       _moduleCard(
                         icon: CupertinoIcons.music_note_list,
                         title: "Manage Songs",
-                        subtitle: "Add, edit, or organize choir lyrics",
+                        subtitle: "Organize lyrics",
                         destination: const AdminSongsScreen(),
                       ),
                     _moduleCard(
                       icon: CupertinoIcons.bell_circle_fill,
                       title: "Announcements",
-                      subtitle: "Send push broadcasts & notices to members",
+                      subtitle: "Publish notifications to all members",
                       destination: const AdminAnnouncementsScreen(),
                     ),
                     if (canManageFinance)
                       _moduleCard(
                         icon: CupertinoIcons.creditcard_fill,
-                        title: "Payments & Contributions",
-                        subtitle: "Track member dues & PayChangu transactions",
+                        title: "Payments",
+                        subtitle: "Track Contributions",
                         destination: const AdminPaymentsDashboard(),
                       ),
                     _moduleCard(
                       icon: CupertinoIcons.person_3_fill,
-                      title: "Registered Members",
-                      subtitle: "View voice parts, contacts, & choir profiles",
+                      title: "Membership",
+                      subtitle: "Manage group members",
                       destination: const AdminMembersScreen(),
                     ),
                     if (isChair)
                       _moduleCard(
                         icon: CupertinoIcons.shield_lefthalf_fill,
                         title: "Manage Admins",
-                        subtitle: "Assign Treasurer & Music Director roles",
+                        subtitle: "Assign Roles",
                         destination: const AdminManageAdminsScreen(),
                       ),
                   ],

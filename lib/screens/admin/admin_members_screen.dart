@@ -29,7 +29,7 @@ class _AdminMembersScreenState extends State<AdminMembersScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
-          'Registered Choir Members',
+          'Membership',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: !isDesktop,
@@ -64,7 +64,7 @@ class _AdminMembersScreenState extends State<AdminMembersScreen> {
                 ),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'Search members by name, email, or voice part...',
+                    hintText: 'Search by name, email, or voice part...',
                     prefixIcon: const Icon(CupertinoIcons.search),
                     filled: true,
                     fillColor: Theme.of(context).cardColor,
@@ -100,7 +100,7 @@ class _AdminMembersScreenState extends State<AdminMembersScreen> {
                     if (!snapshot.hasData || snapshot.data!.isEmpty) {
                       return const Center(
                         child: Text(
-                          'No members registered yet.',
+                          'No members yet.',
                           style: TextStyle(fontSize: 16, color: Colors.grey),
                         ),
                       );

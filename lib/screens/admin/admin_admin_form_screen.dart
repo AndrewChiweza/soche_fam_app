@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/admin_user.dart';
 import '../../providers/admins_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AdminAdminFormScreen extends StatefulWidget {
   final AdminUser? admin;
@@ -18,12 +19,56 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   final confirmPasswordCtrl = TextEditingController();
+  // Add these state variables inside _AdminAdminFormScreenState:
+  final currentPasswordCtrl = TextEditingController();
+  bool _isCurrentPasswordVerified = false;
+  bool _isVerifyingPassword = false;
 
   String assignedRole = 'music_director';
   bool isEditing = false;
   bool _isSaving = false;
   bool _obscurePassword = true;
   bool _changePasswordExpanded = false;
+
+  // Method to verify current password against Firebase Auth:
+  Future<void> _verifyCurrentPassword() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.email == null) {
+      _showSnackBar("No active authentication session found.", false);
+      return;
+    }
+    if (currentPasswordCtrl.text.trim().isEmpty) {
+      _showSnackBar("Please enter your current password first.", false);
+      return;
+    }
+
+    setState(() => _isVerifyingPassword = true);
+    try {
+      final cred = EmailAuthProvider.credential(
+        email: user.email!,
+        password: currentPasswordCtrl.text.trim(),
+      );
+      await user.reauthenticateWithCredential(cred);
+
+      if (!mounted) return;
+      setState(() {
+        _isCurrentPasswordVerified = true;
+        _isVerifyingPassword = false;
+      });
+      _showSnackBar("Verified!", true);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _isVerifyingPassword = false);
+      final msg = (e.code == 'wrong-password' || e.code == 'invalid-credential')
+          ? "Incorrect current password. Please try again."
+          : (e.message ?? "Verification failed.");
+      _showSnackBar(msg, false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isVerifyingPassword = false);
+      _showSnackBar("Error verifying password: $e", false);
+    }
+  }
 
   @override
   void initState() {
@@ -98,7 +143,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
         ),
         title: Text(
           isSelf
-              ? "My Account & Security"
+              ? "My Profile"
               : (isEditing ? "Edit Admin Profile" : "Add New Administrator"),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -174,7 +219,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                       const SizedBox(height: 24),
                     ] else ...[
                       Text(
-                        "Assign role-based access to a new choir executive",
+                        "Assign New Role",
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 14,
@@ -184,7 +229,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                     ],
 
                     const Text(
-                      "Profile Details",
+                      "Profile",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -217,7 +262,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                       controller: emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: "Login Email Address",
+                        labelText: "Email",
                         prefixIcon: const Icon(
                           Icons.email_outlined,
                           color: Color(0xFF00674F),
@@ -237,7 +282,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                       DropdownButtonFormField<String>(
                         initialValue: assignedRole,
                         decoration: InputDecoration(
-                          labelText: "Admin Operational Role",
+                          labelText: "Admin Role",
                           prefixIcon: const Icon(
                             Icons.admin_panel_settings_outlined,
                             color: Color(0xFF00674F),
@@ -249,7 +294,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                         items: const [
                           DropdownMenuItem(
                             value: 'chair',
-                            child: Text('Club Chair (Super-Admin)'),
+                            child: Text('Club Chair'),
                           ),
                           DropdownMenuItem(
                             value: 'music_director',
@@ -274,7 +319,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                         controller: passwordCtrl,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
-                          labelText: "Initial Password",
+                          labelText: "Password",
                           prefixIcon: const Icon(
                             Icons.lock_outline,
                             color: Color(0xFF00674F),
@@ -344,65 +389,188 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                                   16,
                                 ),
                                 child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    TextFormField(
-                                      controller: passwordCtrl,
-                                      obscureText: _obscurePassword,
-                                      decoration: InputDecoration(
-                                        labelText: "New Password",
-                                        prefixIcon: const Icon(
-                                          Icons.lock_outline,
-                                          color: Color(0xFF00674F),
+                                    // STEP 1: Verify Current Password
+                                    if (!_isCurrentPasswordVerified) ...[
+                                      const Text(
+                                        "Verify current password",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey,
                                         ),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(
-                                            _obscurePassword
-                                                ? CupertinoIcons.eye
-                                                : CupertinoIcons.eye_slash,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      TextFormField(
+                                        controller: currentPasswordCtrl,
+                                        obscureText: _obscurePassword,
+                                        decoration: InputDecoration(
+                                          labelText: "Current Password",
+                                          prefixIcon: const Icon(
+                                            Icons.lock_clock_outlined,
+                                            color: Color(0xFF00674F),
                                           ),
-                                          onPressed: () => setState(
-                                            () => _obscurePassword =
-                                                !_obscurePassword,
+                                          suffixIcon: IconButton(
+                                            icon: Icon(
+                                              _obscurePassword
+                                                  ? CupertinoIcons.eye
+                                                  : CupertinoIcons.eye_slash,
+                                            ),
+                                            onPressed: () => setState(
+                                              () => _obscurePassword =
+                                                  !_obscurePassword,
+                                            ),
                                           ),
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                      validator: (v) {
-                                        if (_changePasswordExpanded &&
-                                            (v == null || v.length < 6)) {
-                                          return "Minimum 6 characters required";
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    TextFormField(
-                                      controller: confirmPasswordCtrl,
-                                      obscureText: _obscurePassword,
-                                      decoration: InputDecoration(
-                                        labelText: "Confirm New Password",
-                                        prefixIcon: const Icon(
-                                          Icons.lock_reset,
-                                          color: Color(0xFF00674F),
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                      const SizedBox(height: 12),
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xFF00674F,
+                                            ),
+                                            side: const BorderSide(
+                                              color: Color(0xFF00674F),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 14,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          onPressed: _isVerifyingPassword
+                                              ? null
+                                              : _verifyCurrentPassword,
+                                          icon: _isVerifyingPassword
+                                              ? const SizedBox(
+                                                  width: 16,
+                                                  height: 16,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                        color: Color(
+                                                          0xFF00674F,
+                                                        ),
+                                                      ),
+                                                )
+                                              : const Icon(
+                                                  CupertinoIcons
+                                                      .shield_lefthalf_fill,
+                                                ),
+                                          label: const Text(
+                                            "Verify Current Password",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                      validator: (v) {
-                                        if (_changePasswordExpanded &&
-                                            v != passwordCtrl.text) {
-                                          return "Passwords do not match";
-                                        }
-                                        return null;
-                                      },
-                                    ),
+                                    ] else ...[
+                                      // STEP 2: Unlocked New Password Fields
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: const Row(
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons
+                                                  .check_mark_circled_solid,
+                                              color: Colors.green,
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Your new password",
+                                              style: TextStyle(
+                                                color: Colors.green,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextFormField(
+                                        controller: passwordCtrl,
+                                        obscureText: _obscurePassword,
+                                        decoration: InputDecoration(
+                                          labelText: "New Password",
+                                          prefixIcon: const Icon(
+                                            Icons.lock_outline,
+                                            color: Color(0xFF00674F),
+                                          ),
+                                          suffixIcon: IconButton(
+                                            icon: Icon(
+                                              _obscurePassword
+                                                  ? CupertinoIcons.eye
+                                                  : CupertinoIcons.eye_slash,
+                                            ),
+                                            onPressed: () => setState(
+                                              () => _obscurePassword =
+                                                  !_obscurePassword,
+                                            ),
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        validator: (v) {
+                                          if (_changePasswordExpanded &&
+                                              _isCurrentPasswordVerified &&
+                                              (v == null || v.length < 6)) {
+                                            return "Minimum 6 characters required";
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextFormField(
+                                        controller: confirmPasswordCtrl,
+                                        obscureText: _obscurePassword,
+                                        decoration: InputDecoration(
+                                          labelText: "Confirm New Password",
+                                          prefixIcon: const Icon(
+                                            Icons.lock_reset,
+                                            color: Color(0xFF00674F),
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        validator: (v) {
+                                          if (_changePasswordExpanded &&
+                                              _isCurrentPasswordVerified &&
+                                              v != passwordCtrl.text) {
+                                            return "Passwords do not match";
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -459,7 +627,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                                 if (result == null) {
                                   _showSnackBar(
                                     isSelf
-                                        ? "Your profile & credentials have been updated!"
+                                        ? "Profile & credentials updated!"
                                         : (isEditing
                                               ? "Admin updated successfully"
                                               : "Admin created successfully"),
@@ -483,7 +651,7 @@ class _AdminAdminFormScreenState extends State<AdminAdminFormScreen> {
                             : const Icon(CupertinoIcons.checkmark_alt),
                         label: Text(
                           isSelf
-                              ? "Save My Profile"
+                              ? "Save profile"
                               : (isEditing ? "Update Admin" : "Create Admin"),
                           style: const TextStyle(
                             fontSize: 16,

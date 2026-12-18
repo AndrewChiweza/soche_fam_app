@@ -59,7 +59,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
         ),
       );
       if (!mounted) return;
-      _showSuccessSnackbar("Announcement updated successfully!");
+      _showSuccessSnackbar("Announcement updated!");
     } else {
       await provider.addAnnouncement(
         Announcement(
@@ -70,7 +70,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
         ),
       );
       if (!mounted) return;
-      _showSuccessSnackbar("Announcement published & push alerts sent!");
+      _showSuccessSnackbar("Announcement published!");
     }
 
     Future.delayed(const Duration(milliseconds: 400), () {
@@ -90,7 +90,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isEditing ? "Edit Announcement" : "Broadcast New Announcement",
+          isEditing ? "Edit Announcement" : "New Announcement",
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: !isDesktop,
@@ -122,8 +122,8 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
                   children: [
                     Text(
                       isEditing
-                          ? "Update announcement details below"
-                          : "This message will appear in the app and trigger a lock-screen notification to all members.",
+                          ? "Update announcement details"
+                          : "Message to appear to all members.",
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 14,
@@ -133,7 +133,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
                     TextFormField(
                       controller: _titleCtrl,
                       decoration: InputDecoration(
-                        labelText: "Announcement Title",
+                        labelText: "Title",
                         prefixIcon: const Icon(
                           CupertinoIcons.bell,
                           color: Color(0xFF00674F),
@@ -150,7 +150,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
                       controller: _messageCtrl,
                       maxLines: 6,
                       decoration: InputDecoration(
-                        labelText: "Announcement Message",
+                        labelText: "Message",
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -183,7 +183,7 @@ class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
                               )
                             : const Icon(CupertinoIcons.paperplane_fill),
                         label: Text(
-                          isEditing ? "Save Changes" : "Publish & Notify All",
+                          isEditing ? "Save Changes" : "Publish",
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
