@@ -4,7 +4,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-configure<com.android.build.api.dsl.ApplicationExtension> {
+android {
     namespace = "com.example.soche_fam_songs"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -30,13 +30,12 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
     }
 }
 
-// ✅ FIXED: Passes the Java 17 target directly as a compiler argument string.
-// This is 100% compatible with both legacy plugins (share_plus) and modern AGP 9 wrappers.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
-        freeCompilerArgs.add("-jvm-target=17")
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
 
 flutter {
     source = "../.."

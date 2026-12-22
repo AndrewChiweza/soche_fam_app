@@ -13,7 +13,7 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="soche_fam_alerts" />
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.soche_fam_songs.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
