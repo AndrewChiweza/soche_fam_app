@@ -235,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           /// 📜 SONG LIST WITH SPACING AND DIVIDERS (NO CONTAINER, NO SHADOW)
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate((context, i) {
                 final song = songs[i];
@@ -243,9 +243,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 return Column(
                   children: [
                     if (i != 0)
-                      const Divider(height: 0.2, indent: 0, endIndent: 0),
+                      const Divider(
+                        height: 0.2,
+                        thickness: 0.5,
+                        indent: 0,
+                        endIndent: 0,
+                      ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(vertical: 0),
                       child: SongTile(
                         song: song,
                         onTap: () => Navigator.push(
@@ -256,8 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
-                    if (i != songs.length - 1)
-                      const Divider(height: 0.2, indent: 0, endIndent: 0),
+                    // if (i != songs.length - 1)
+                    //   const Divider(height: 0.2, indent: 0, endIndent: 0),
                   ],
                 );
               }, childCount: songs.length),

@@ -11,7 +11,11 @@ class MemberPaymentsListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Pay Contributions"),
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.chevron_left),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("Contributions"),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
@@ -26,8 +30,10 @@ class MemberPaymentsListScreen extends StatelessWidget {
           final docs = snapshot.data!.docs;
           if (docs.isEmpty) {
             return const Center(
-              child: Text("No contribution targets created yet.",
-                  style: TextStyle(color: Colors.grey)),
+              child: Text(
+                "No contribution targets created yet.",
+                style: TextStyle(color: Colors.grey),
+              ),
             );
           }
 
@@ -36,22 +42,32 @@ class MemberPaymentsListScreen extends StatelessWidget {
             itemCount: docs.length,
             itemBuilder: (context, index) {
               final due = PaymentDue.fromMap(
-                  docs[index].data() as Map<String, dynamic>, docs[index].id);
+                docs[index].data() as Map<String, dynamic>,
+                docs[index].id,
+              );
 
               return Card(
                 elevation: 2,
                 margin: const EdgeInsets.only(bottom: 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(16),
-                  title: Text(due.title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16)),
+                  title: Text(
+                    due.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 6.0),
-                    child: Text(due.description,
-                        maxLines: 2, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      due.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -60,13 +76,17 @@ class MemberPaymentsListScreen extends StatelessWidget {
                       Text(
                         "MWK ${due.amount.toStringAsFixed(0)}",
                         style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF00674F),
-                            fontSize: 15),
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF00674F),
+                          fontSize: 15,
+                        ),
                       ),
                       const SizedBox(height: 4),
-                      const Icon(CupertinoIcons.chevron_right,
-                          size: 16, color: Colors.grey),
+                      const Icon(
+                        CupertinoIcons.chevron_right,
+                        size: 16,
+                        color: Colors.grey,
+                      ),
                     ],
                   ),
                   onTap: () {

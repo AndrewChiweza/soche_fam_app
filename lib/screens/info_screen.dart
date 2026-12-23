@@ -1,15 +1,14 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:soche_fam/theme/app_theme.dart';
 import 'package:soche_fam/theme/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class InfoScreen extends StatelessWidget {
-  const InfoScreen({Key? key}) : super(key: key);
+  const InfoScreen({super.key});
 
   Future<void> _launch(String url) async {
     final uri = Uri.parse(url);
@@ -22,7 +21,7 @@ class InfoScreen extends StatelessWidget {
     Share.share(
       '🎶 *SOCHE FAM Songs App* 🎶\n\n'
       'Download the latest APK here:\n'
-      '👉 https://drive.google.com/file/d/1c9Gdyg89mZDeuHomY68gnqszRe5IT9Z1/view?usp=sharing\n\n'
+      '👉 https://google.com'
       'Be blessed! 🙏',
       subject: 'SOCHE FAM App',
     );
@@ -30,6 +29,9 @@ class InfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -39,18 +41,12 @@ class InfoScreen extends StatelessWidget {
             scrolledUnderElevation: 0.0,
             pinned: true,
             expandedHeight: 100,
-            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(24),
-                bottomRight: Radius.circular(24),
-              ),
-            ),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             flexibleSpace: LayoutBuilder(
               builder: (context, constraints) {
                 final top = constraints.biggest.height;
                 final collapseFactor =
-                    ((top - kToolbarHeight) / (140 - kToolbarHeight)).clamp(
+                    ((top - kToolbarHeight) / (100 - kToolbarHeight)).clamp(
                       0.0,
                       1.0,
                     );
@@ -58,22 +54,24 @@ class InfoScreen extends StatelessWidget {
                 return Stack(
                   children: [
                     FlexibleSpaceBar(
-                      titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-                      title: const Text(
-                        "Info",
-                        style: TextStyle(letterSpacing: 1.2),
-                      ),
+                      titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
+                      title: Text("About"),
                       centerTitle: false,
                     ),
                     Positioned(
-                      left: 16,
-                      bottom: 12,
+                      left: 20,
+                      bottom: 10,
                       child: Opacity(
                         opacity: collapseFactor,
                         child: Container(
-                          width: 80,
+                          width: 44,
                           height: 4,
-                          color: AppTheme.primaryGreen,
+                          decoration: BoxDecoration(
+                            color: AppTheme.moss,
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusPill,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -85,66 +83,93 @@ class InfoScreen extends StatelessWidget {
 
           /// 📜 CONTENT
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.space16,
+              vertical: AppTheme.space16,
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                Container(
-                  height: 150,
-                  width: 150,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(50),
-                    child: Image.asset('images/ic_launcher.png'),
+                // Framed App Brand Header Card
+                Column(
+                  children: [
+                    Image.asset('images/ic_launcher.png', fit: BoxFit.contain),
+                    const SizedBox(height: AppTheme.space16),
+                    Text(
+                      'SOCHE FAM SONGS APP',
+                      style: textTheme.titleMedium?.copyWith(
+                        letterSpacing: 0.6,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppTheme.space8),
+                    Text(
+                      "Version 1.0.0",
+                      style: textTheme.bodySmall?.copyWith(
+                        color: isDark ? AppTheme.mint : AppTheme.mossDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: AppTheme.space24),
+
+                // Section Label
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: AppTheme.space8,
+                    bottom: AppTheme.space8,
+                  ),
+                  child: Text(
+                    "Get More Info",
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 17),
-                const Text(
-                  'SOCHE FAM SONGS APP',
-                  style: TextStyle(letterSpacing: 1),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  "Version 1.0.0",
-                  style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                Card(
-                  color: Theme.of(context).cardColor,
-                  elevation: 4,
-                  shadowColor: Colors.black12,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
+
+                // Actions & Settings Card
+                Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.07)
+                          : AppTheme.ink.withValues(alpha: 0.06),
+                    ),
                   ),
                   child: Column(
                     children: [
                       _infoTile(
                         context: context,
-                        icon: Icons.code_outlined,
+                        icon: const FaIcon(FontAwesomeIcons.github),
                         title: "View source code",
                         onTap: () =>
                             _launch("https://github.com/AndrewChiweza"),
                       ),
-                      _divider(),
+                      _divider(context),
                       _infoTile(
                         context: context,
-                        icon: Icons.facebook,
-                        iconColor: Colors.blue,
+                        icon: FaIcon(FontAwesomeIcons.facebook),
+                        iconColor: const Color(0xFF1877F2),
                         title: "Facebook Developer",
                         onTap: () =>
                             _launch("https://facebook.com/andrew.chiweza"),
                       ),
-                      _divider(),
+                      _divider(context),
                       _infoTile(
                         context: context,
-                        icon: Icons.share,
-                        title: "Share this app...",
+                        icon: FaIcon(FontAwesomeIcons.shareNodes),
+                        title: "Share this app",
                         onTap: shareApp,
                       ),
-                      _divider(),
+                      _divider(context),
                       _infoTile(
                         context: context,
-                        icon: Icons.help_outline,
+                        icon: FaIcon(FontAwesomeIcons.envelope),
+                        iconColor: isDark ? AppTheme.mint : AppTheme.mossDark,
                         title: "Help or Feedback",
                         onTap: () async {
                           final email = Uri.encodeComponent(
@@ -166,6 +191,7 @@ class InfoScreen extends StatelessWidget {
                               mode: LaunchMode.externalApplication,
                             );
                           } else {
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Could not open email app'),
@@ -174,11 +200,35 @@ class InfoScreen extends StatelessWidget {
                           }
                         },
                       ),
-                      _divider(),
+                      _divider(context),
                       Consumer<ThemeProvider>(
                         builder: (context, themeProvider, child) {
                           return SwitchListTile(
-                            title: const Text("Dark Mode"),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppTheme.space16,
+                              vertical: AppTheme.space4,
+                            ),
+                            secondary: Icon(
+                              themeProvider.isDark
+                                  ? CupertinoIcons.moon_circle
+                                  : CupertinoIcons.sun_max,
+                              size: 20,
+                              color: isDark ? AppTheme.mint : AppTheme.mossDark,
+                            ),
+                            title: Text(
+                              "Dark Mode",
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              themeProvider.isDark
+                                  ? "Dark theme enabled"
+                                  : "Light theme enabled",
+                              style: textTheme.bodySmall,
+                            ),
+                            activeThumbColor: Colors.white,
+                            activeTrackColor: AppTheme.moss,
                             value: themeProvider.isDark,
                             onChanged: (value) =>
                                 themeProvider.toggleTheme(value),
@@ -188,17 +238,27 @@ class InfoScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 25),
-                Text(
-                  "This app was made with love by Andrew Chiweza, a Software Developer and a member of Soche Future Adventist Men.\n\n"
-                  "With gratitude of what the community has done for him. May God bless you as you are ministering through singing.\n\n"
-                  "Please consider leaving a review in the Help or feedback, it helps more than you can imagine.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.2,
-                    color: Colors.grey.shade700,
-                  ),
+                const SizedBox(height: AppTheme.space24),
+                // Dedication Card
+                Column(
+                  children: [
+                    Icon(
+                      CupertinoIcons.heart_fill,
+                      color: const Color.fromARGB(255, 216, 13, 13),
+                      size: 22,
+                    ),
+                    const SizedBox(height: AppTheme.space12),
+                    Text(
+                      "This app was made with love by Andrew Chiweza, a member of Soche Future Adventist Men, with gratitude.\n\n"
+                      "May God bless you as you are ministering through singing.\n\n"
+                      "Please consider leaving a review in the Help or feedback, it helps more than you can imagine.",
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodySmall?.copyWith(
+                        height: 1.5,
+                        color: isDark ? AppTheme.darkTextPrimary : AppTheme.ink,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 50),
               ]),
@@ -210,32 +270,46 @@ class InfoScreen extends StatelessWidget {
   }
 
   // ---------------- CUSTOM WIDGETS ---------------- //
-
-  Widget _divider() => const Divider(height: 1, thickness: 0.4);
-
+  Widget _divider(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: 62,
+    color: Theme.of(context).dividerColor,
+  );
   Widget _infoTile({
     required BuildContext context,
-    required IconData icon,
+    required Widget icon,
     required String title,
+    String? subtitle,
     Color? iconColor,
+    Color? iconBg,
     required VoidCallback onTap,
   }) {
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListTile(
-      leading: Icon(
-        icon,
-        size: 22,
-        color: iconColor ?? Theme.of(context).iconTheme.color,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.space16,
+        vertical: AppTheme.space4,
+      ),
+      leading: IconTheme(
+        data: IconThemeData(
+          size: 20,
+          color: iconColor ?? (isDark ? AppTheme.mint : AppTheme.mossDark),
+        ),
+        child: icon,
       ),
       title: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
+      subtitle: subtitle != null
+          ? Text(subtitle, style: textTheme.bodySmall)
+          : null,
       trailing: Icon(
         CupertinoIcons.chevron_forward,
-        size: 18,
-        color: Theme.of(context).iconTheme.color,
+        size: 16,
+        color: textTheme.bodySmall?.color,
       ),
       onTap: onTap,
     );

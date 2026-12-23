@@ -85,7 +85,10 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
 
   /// Listens to Firestore in real time on the same page for PayChangu confirmation
   void _listenForWebhookConfirmation(
-      String txRef, String payerName, String phone) {
+    String txRef,
+    String payerName,
+    String phone,
+  ) {
     setState(() => _awaitingPin = true);
 
     _txSubscription = FirebaseFirestore.instance
@@ -93,39 +96,39 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         .doc(txRef)
         .snapshots()
         .listen((snapshot) {
-      if (!snapshot.exists) return;
-      final data = snapshot.data() as Map<String, dynamic>;
+          if (!snapshot.exists) return;
+          final data = snapshot.data() as Map<String, dynamic>;
 
-      if (data['status'] == 'success') {
-        _txSubscription?.cancel();
-        if (!mounted) return;
-        setState(() {
-          _awaitingPin = false;
-          _isProcessing = false;
+          if (data['status'] == 'success') {
+            _txSubscription?.cancel();
+            if (!mounted) return;
+            setState(() {
+              _awaitingPin = false;
+              _isProcessing = false;
+            });
+            _showNativeFeedbackSheet(
+              isSuccess: true,
+              reference: txRef,
+              payerName: payerName,
+              amountText: "MWK ${widget.payment.amount.toStringAsFixed(2)}",
+              phone: phone,
+            );
+          } else if (data['status'] == 'failed') {
+            _txSubscription?.cancel();
+            if (!mounted) return;
+            setState(() {
+              _awaitingPin = false;
+              _isProcessing = false;
+            });
+            _showNativeFeedbackSheet(
+              isSuccess: false,
+              reference: txRef,
+              payerName: payerName,
+              amountText: "MWK ${widget.payment.amount.toStringAsFixed(2)}",
+              phone: phone,
+            );
+          }
         });
-        _showNativeFeedbackSheet(
-          isSuccess: true,
-          reference: txRef,
-          payerName: payerName,
-          amountText: "MWK ${widget.payment.amount.toStringAsFixed(2)}",
-          phone: phone,
-        );
-      } else if (data['status'] == 'failed') {
-        _txSubscription?.cancel();
-        if (!mounted) return;
-        setState(() {
-          _awaitingPin = false;
-          _isProcessing = false;
-        });
-        _showNativeFeedbackSheet(
-          isSuccess: false,
-          reference: txRef,
-          payerName: payerName,
-          amountText: "MWK ${widget.payment.amount.toStringAsFixed(2)}",
-          phone: phone,
-        );
-      }
-    });
   }
 
   /// Displays native in-app receipt sheet once payment completes or fails
@@ -182,28 +185,38 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Contributor:",
-                    style: TextStyle(color: Colors.grey)),
-                Text(payerName,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  "Contributor:",
+                  style: TextStyle(color: Colors.grey),
+                ),
+                Text(
+                  payerName,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Phone Number:",
-                    style: TextStyle(color: Colors.grey)),
-                Text(phone,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  "Phone Number:",
+                  style: TextStyle(color: Colors.grey),
+                ),
+                Text(
+                  phone,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Reference ID:",
-                    style: TextStyle(color: Colors.grey)),
+                const Text(
+                  "Reference ID:",
+                  style: TextStyle(color: Colors.grey),
+                ),
                 Text(
                   reference,
                   style: const TextStyle(
@@ -234,10 +247,12 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                 child: const Text(
                   "Done",
                   style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -252,7 +267,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     final bool isBusy = _isProcessing || _awaitingPin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Mobile Checkout")),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.chevron_left),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("Pay Contribution"),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -265,9 +286,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                   children: [
                     // Contribution Details Card
                     Card(
-                      color: Theme.of(context)
-                          .primaryColor
-                          .withValues(alpha: 0.08),
+                      color: Theme.of(
+                        context,
+                      ).primaryColor.withValues(alpha: 0.08),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -288,7 +309,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                             Text(
                               widget.payment.description,
                               style: TextStyle(
-                                color: Colors.grey.shade600,
+                                color: Colors.grey.shade300,
                                 fontSize: 14,
                               ),
                             ),
@@ -297,7 +318,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text(
-                                  "Amount:",
+                                  "Amount/member:",
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -320,11 +341,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                     const SizedBox(height: 24),
                     const Text(
                       "Contribution Info.",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 12),
-// Full Name Input
+                    // Full Name Input
                     TextFormField(
                       controller: _nameCtrl,
                       keyboardType: TextInputType.name,
@@ -347,7 +370,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-// Mobile Money Phone Field with Brand PNG Logo
+                    // Mobile Money Phone Field with Brand PNG Logo
                     TextFormField(
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
@@ -394,17 +417,19 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                       },
                     ),
                     const SizedBox(height: 28),
-// Seamless In-Page Linear Loading Bar or Pay Button
+                    // Seamless In-Page Linear Loading Bar or Pay Button
                     if (isBusy) ...[
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color:
-                              const Color(0xFF00674F).withValues(alpha: 0.08),
+                          color: const Color(
+                            0xFF00674F,
+                          ).withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color:
-                                const Color(0xFF00674F).withValues(alpha: 0.25),
+                            color: const Color(
+                              0xFF00674F,
+                            ).withValues(alpha: 0.25),
                           ),
                         ),
                         child: Column(
@@ -482,14 +507,14 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                                 "soche-${DateTime.now().millisecondsSinceEpoch}";
                             final res =
                                 await PayChanguService.initiateDirectCharge(
-                              amount: widget.payment.amount,
-                              rawPhoneNumber: _phoneCtrl.text.trim(),
-                              provider: _providerCode,
-                              memberName: finalPayerName,
-                              email: widget.currentMemberEmail,
-                              txRef: uniqueRef,
-                              paymentDueId: widget.payment.id,
-                            );
+                                  amount: widget.payment.amount,
+                                  rawPhoneNumber: _phoneCtrl.text.trim(),
+                                  provider: _providerCode,
+                                  memberName: finalPayerName,
+                                  email: widget.currentMemberEmail,
+                                  txRef: uniqueRef,
+                                  paymentDueId: widget.payment.id,
+                                );
                             if (!mounted) return;
                             if (res['success'] == true) {
                               setState(() => _isProcessing = false);
@@ -523,7 +548,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
               ),
             ),
           ),
-// Pinned Security Badge Footer at the Bottom
+          // Pinned Security Badge Footer at the Bottom
           // Pinned PayChangu Security Banner Image at the Bottom
           SafeArea(
             top: false,

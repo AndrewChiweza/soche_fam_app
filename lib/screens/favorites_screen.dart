@@ -125,12 +125,7 @@ class FavoritesScreen extends StatelessWidget {
           /// NO FAVORITES
           if (favSongs.isEmpty)
             SliverFillRemaining(
-              child: Center(
-                child: Text(
-                  'Favorite Songs will appear here!',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              child: Center(child: Text('Favorite Songs will appear here!')),
             )
           else
             /// FAVORITES LIST

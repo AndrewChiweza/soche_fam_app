@@ -2,3 +2,7 @@
 build/
 .dart_tool/
 .kotlin/
+
+build/
+.dart_tool/
+.kotlin/
