@@ -100,12 +100,18 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           'Status',
           'Date',
         ]);
+        final duesSnap = await db.collection('payment_dues').get();
+        final activeDueIds = duesSnap.docs.map((d) => d.id).toSet();
+
         final snap = await db
             .collection('payments_transactions')
             .orderBy('paidAt', descending: true)
             .get();
         for (var doc in snap.docs) {
           final d = doc.data();
+          final dueId = d['paymentDueId']?.toString();
+          if (dueId == null || !activeDueIds.contains(dueId)) continue;
+
           final date = (d['paidAt'] as Timestamp?)?.toDate().toString() ?? '';
           rows.add([
             d['transactionRef']?.toString() ?? doc.id,
@@ -356,7 +362,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AdminsProvider>();
-
     final admin = provider.currentAdmin;
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isDesktop = screenWidth >= 850;
@@ -382,11 +387,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         elevation: 0,
         title: Row(
           children: [
-            const Icon(CupertinoIcons.music_note_2, color: Color(0xFF00674F)),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isDesktop ? "FAM Admin" : "FAM Admin",
+                isDesktop ? "Administration Dashboard" : "Admin. Dashboard",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -419,7 +422,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => AdminAdminFormScreen(admin: admin),
+                    builder: (BuildContext context) =>
+                        AdminAdminFormScreen(admin: admin),
                   ),
                 );
               }
@@ -476,7 +480,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               context
                   .read<PushNotificationProvider>()
                   .unsubscribeAdminFromPaymentAlerts();
-
               await provider.signOut();
               final box = Hive.box("AppPrefs");
               await box.put("admin_logged_in", false);
@@ -487,7 +490,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           const SizedBox(width: 6),
         ],
       ),
-
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.symmetric(
@@ -531,72 +533,23 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  displayRole,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              displayRole,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
                               ),
-                              // InkWell(
-                              //   onTap: () {
-                              //     if (admin != null) {
-                              //       Navigator.push(
-                              //         context,
-                              //         MaterialPageRoute(
-                              //           builder: (_) =>
-                              //               AdminAdminFormScreen(admin: admin),
-                              //         ),
-                              //       );
-                              //     }
-                              //   },
-                              //   child: Container(
-                              //     padding: const EdgeInsets.symmetric(
-                              //       horizontal: 12,
-                              //       vertical: 4,
-                              //     ),
-                              //     decoration: BoxDecoration(
-                              //       color: Colors.white,
-                              //       borderRadius: BorderRadius.circular(20),
-                              //     ),
-                              //     child: const Row(
-                              //       mainAxisSize: MainAxisSize.min,
-                              //       children: [
-                              //         Icon(
-                              //           CupertinoIcons.person_crop_circle,
-                              //           size: 14,
-                              //           color: Color(0xFF00674F),
-                              //         ),
-                              //         SizedBox(width: 6),
-                              //         Text(
-                              //           "Edit Profile & Password",
-                              //           style: TextStyle(
-                              //             color: Color(0xFF00674F),
-                              //             fontSize: 12,
-                              //             fontWeight: FontWeight.bold,
-                              //           ),
-                              //         ),
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
@@ -641,94 +594,105 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                // const Text(
-                //   "Live Choir KPIs & Analytics",
-                //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                // ),
-                const SizedBox(height: 14),
-                // Role-Filtered KPI Grid
-                StreamBuilder(
+                // Role-Filtered KPI Grid (Only counts verified transactions tied to active dues)
+                StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
-                      .collection('payments_transactions')
-                      .where('status', isEqualTo: 'success')
+                      .collection('payment_dues')
                       .snapshots(),
-                  builder: (context, txSnap) {
-                    double totalRevenue = 0;
-                    final txDocs = txSnap.data?.docs ?? [];
-                    final int txCount = txDocs.length;
-                    for (var doc in txDocs) {
-                      final rawData = doc.data();
-                      if (rawData is Map<String, dynamic>) {
-                        final amt = rawData['amountPaid'];
-                        if (amt is num) {
-                          totalRevenue += amt.toDouble();
-                        }
-                      }
-                    }
-                    return StreamBuilder(
+                  builder: (context, duesSnap) {
+                    final activeDueIds =
+                        duesSnap.data?.docs.map((d) => d.id).toSet() ?? {};
+                    return StreamBuilder<QuerySnapshot>(
                       stream: FirebaseFirestore.instance
-                          .collection('members')
+                          .collection('payments_transactions')
+                          .where('status', isEqualTo: 'success')
                           .snapshots(),
-                      builder: (context, memSnap) {
-                        final memberCount = memSnap.data?.docs.length ?? 0;
-                        return StreamBuilder(
+                      builder: (context, txSnap) {
+                        double totalRevenue = 0;
+                        int txCount = 0;
+                        final txDocs = txSnap.data?.docs ?? [];
+                        for (var doc in txDocs) {
+                          final rawData = doc.data();
+                          if (rawData is Map<String, dynamic>) {
+                            final dueId = rawData['paymentDueId']?.toString();
+                            if (dueId != null && activeDueIds.contains(dueId)) {
+                              final amt = rawData['amountPaid'];
+                              if (amt is num) {
+                                totalRevenue += amt.toDouble();
+                                txCount++;
+                              }
+                            }
+                          }
+                        }
+                        return StreamBuilder<QuerySnapshot>(
                           stream: FirebaseFirestore.instance
-                              .collection('songs')
+                              .collection('members')
                               .snapshots(),
-                          builder: (context, songSnap) {
-                            final songCount = songSnap.data?.docs.length ?? 0;
-                            return StreamBuilder(
+                          builder: (context, memSnap) {
+                            final memberCount = memSnap.data?.docs.length ?? 0;
+                            return StreamBuilder<QuerySnapshot>(
                               stream: FirebaseFirestore.instance
-                                  .collection('announcements')
+                                  .collection('songs')
                                   .snapshots(),
-                              builder: (context, annSnap) {
-                                final annCount = annSnap.data?.docs.length ?? 0;
-                                // ✅ Explicitly typed as List
-                                final List<Widget> visibleKpis = [
-                                  if (canManageFinance)
-                                    _kpiCard(
-                                      label: "Total Contributions",
-                                      value:
-                                          "MWK ${totalRevenue.toStringAsFixed(0)}",
-                                      subtitle: "$txCount verified payments",
-                                      icon: CupertinoIcons
-                                          .money_dollar_circle_fill,
-                                      accentColor: const Color(0xFF00674F),
-                                    ),
-                                  _kpiCard(
-                                    label: "Membership",
-                                    value: memberCount.toString(),
-                                    subtitle: "Registered Members",
-                                    icon: CupertinoIcons.person_3_fill,
-                                    accentColor: Colors.blue.shade700,
-                                  ),
-                                  if (canManageMusic)
-                                    _kpiCard(
-                                      label: "Songs",
-                                      value: songCount.toString(),
-                                      subtitle: "Songs Recorded",
-                                      icon: CupertinoIcons.music_albums_fill,
-                                      accentColor: Colors.purple.shade700,
-                                    ),
-                                  _kpiCard(
-                                    label: "Announcements",
-                                    value: annCount.toString(),
-                                    subtitle: "Published",
-                                    icon: CupertinoIcons.bell_fill,
-                                    accentColor: Colors.orange.shade800,
-                                  ),
-                                ];
-
-                                return GridView.count(
-                                  crossAxisCount: isDesktop
-                                      ? visibleKpis.length.clamp(2, 4)
-                                      : 2,
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  crossAxisSpacing: 16,
-                                  mainAxisSpacing: 16,
-                                  childAspectRatio: isDesktop ? 1.15 : 0.95,
-                                  children: visibleKpis,
+                              builder: (context, songSnap) {
+                                final songCount =
+                                    songSnap.data?.docs.length ?? 0;
+                                return StreamBuilder(
+                                  stream: FirebaseFirestore.instance
+                                      .collection('announcements')
+                                      .snapshots(),
+                                  builder: (context, annSnap) {
+                                    final annCount =
+                                        annSnap.data?.docs.length ?? 0;
+                                    final List<Widget> visibleKpis = [
+                                      if (canManageFinance)
+                                        _kpiCard(
+                                          label: "Total Contributions",
+                                          value:
+                                              "MWK ${totalRevenue.toStringAsFixed(0)}",
+                                          subtitle:
+                                              "$txCount verified payments",
+                                          icon: CupertinoIcons
+                                              .money_dollar_circle_fill,
+                                          accentColor: const Color(0xFF00674F),
+                                        ),
+                                      _kpiCard(
+                                        label: "Membership",
+                                        value: memberCount.toString(),
+                                        subtitle: "Registered Members",
+                                        icon: CupertinoIcons.person_3_fill,
+                                        accentColor: Colors.blue.shade700,
+                                      ),
+                                      if (canManageMusic)
+                                        _kpiCard(
+                                          label: "Songs",
+                                          value: songCount.toString(),
+                                          subtitle: "Songs Recorded",
+                                          icon:
+                                              CupertinoIcons.music_albums_fill,
+                                          accentColor: Colors.purple.shade700,
+                                        ),
+                                      _kpiCard(
+                                        label: "Announcements",
+                                        value: annCount.toString(),
+                                        subtitle: "Published",
+                                        icon: CupertinoIcons.bell_fill,
+                                        accentColor: Colors.orange.shade800,
+                                      ),
+                                    ];
+                                    return GridView.count(
+                                      crossAxisCount: isDesktop
+                                          ? visibleKpis.length.clamp(2, 4)
+                                          : 2,
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      crossAxisSpacing: 16,
+                                      mainAxisSpacing: 16,
+                                      childAspectRatio: isDesktop ? 1.15 : 0.95,
+                                      children: visibleKpis,
+                                    );
+                                  },
                                 );
                               },
                             );
@@ -784,25 +748,25 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                         children: [
                           if (canManageFinance)
                             _reportButton(
-                              "Contributions Ledger",
+                              "Payments Ledger",
                               CupertinoIcons.creditcard,
-                              "All Contributions made by Members",
+                              "Payments",
                             ),
                           _reportButton(
-                            "Membership Ledger",
+                            "Members Roster",
                             CupertinoIcons.person_2,
-                            "All Registered Members",
+                            "Members",
                           ),
                           if (canManageMusic)
                             _reportButton(
-                              "Songbook",
+                              "Songbook Archive",
                               CupertinoIcons.music_note,
-                              "All Songs",
+                              "Songs",
                             ),
                           _reportButton(
-                            "Announcements",
+                            "Announcements Log",
                             CupertinoIcons.speaker_2,
-                            "All Notifications & Alerts",
+                            "Announcements",
                           ),
                         ],
                       ),
@@ -811,7 +775,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 ),
                 const SizedBox(height: 28),
                 const Text(
-                  "Management Modules",
+                  "Authorized Management Modules",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 14),
@@ -828,33 +792,33 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       _moduleCard(
                         icon: CupertinoIcons.music_note_list,
                         title: "Manage Songs",
-                        subtitle: "Organize lyrics",
+                        subtitle: "Add, edit, or organize choir lyrics",
                         destination: const AdminSongsScreen(),
                       ),
                     _moduleCard(
                       icon: CupertinoIcons.bell_circle_fill,
                       title: "Announcements",
-                      subtitle: "Publish notifications to all members",
+                      subtitle: "Send push broadcasts & notices to members",
                       destination: const AdminAnnouncementsScreen(),
                     ),
                     if (canManageFinance)
                       _moduleCard(
                         icon: CupertinoIcons.creditcard_fill,
-                        title: "Payments",
-                        subtitle: "Track Contributions",
+                        title: "Payments & Contributions",
+                        subtitle: "Track member dues & PayChangu transactions",
                         destination: const AdminPaymentsDashboard(),
                       ),
                     _moduleCard(
                       icon: CupertinoIcons.person_3_fill,
-                      title: "Membership",
-                      subtitle: "Manage group members",
+                      title: "Registered Members",
+                      subtitle: "View voice parts, contacts, & choir profiles",
                       destination: const AdminMembersScreen(),
                     ),
                     if (isChair)
                       _moduleCard(
                         icon: CupertinoIcons.shield_lefthalf_fill,
                         title: "Manage Admins",
-                        subtitle: "Assign Roles",
+                        subtitle: "Assign Treasurer & Music Director roles",
                         destination: const AdminManageAdminsScreen(),
                       ),
                   ],

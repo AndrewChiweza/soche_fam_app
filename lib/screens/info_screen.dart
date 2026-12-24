@@ -6,6 +6,7 @@ import 'package:soche_fam/theme/app_theme.dart';
 import 'package:soche_fam/theme/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
@@ -21,8 +22,8 @@ class InfoScreen extends StatelessWidget {
     Share.share(
       '🎶 *SOCHE FAM Songs App* 🎶\n\n'
       'Download the latest APK here:\n'
-      '👉 https://google.com'
-      'Be blessed! 🙏',
+      'https://drive.google.com/drive/folders/1v0U6CNLHqNVNeZLHZSKr6DYjIA-9NLGB?usp=drive_link\n\n'
+      'Be blessed!',
       subject: 'SOCHE FAM App',
     );
   }
@@ -102,12 +103,22 @@ class InfoScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppTheme.space8),
-                    Text(
-                      "Version 1.0.0",
-                      style: textTheme.bodySmall?.copyWith(
-                        color: isDark ? AppTheme.mint : AppTheme.mossDark,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    //VERSIONING
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder: (context, snapshot) {
+                        final versionText = snapshot.hasData
+                            ? "Version ${snapshot.data!.version}"
+                            : "Version v1.0.0-beta.1";
+
+                        return Text(
+                          versionText,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: isDark ? AppTheme.mint : AppTheme.mossDark,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -154,9 +165,10 @@ class InfoScreen extends StatelessWidget {
                         context: context,
                         icon: FaIcon(FontAwesomeIcons.facebook),
                         iconColor: const Color(0xFF1877F2),
-                        title: "Facebook Developer",
-                        onTap: () =>
-                            _launch("https://facebook.com/andrew.chiweza"),
+                        title: "Soche Future Adventist Men Page",
+                        onTap: () => _launch(
+                          "https://www.facebook.com/p/Soche-Future-Adventist-Men-61560005043805/",
+                        ),
                       ),
                       _divider(context),
                       _infoTile(

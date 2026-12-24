@@ -5,7 +5,7 @@ class AppTheme {
   // ------------------ CORE PALETTE (SINGLE SOURCE OF TRUTH) ------------------
   static const Color moss = Color(0xFF2E6B4E); // Primary brand green
   static const Color mossDark = Color(0xFF1F4D37); // Deep forest green
-  static const Color mint = Color(0xFFF1F1EF); // Soft mint tint / badges
+  static const Color mint = Color(0xFFF7F6F2); // Soft mint tint / badges
   static const Color coral = Color(0xFFF26B4D); // Destructive / alerts / badges
   static const Color sun = Color(0xFFF5C451); // Warm gold accent / highlights
   static const Color ink = Color(0xFF15181E); // Primary dark ink
@@ -15,8 +15,8 @@ class AppTheme {
   static const Color secondaryGreen = sun;
 
   // ------------------ SURFACES & NEUTRALS ------------------
-  static final Color lightBackground = AppTheme.mint.withValues(
-    alpha: 0.55,
+  static final Color lightBackground = Color(
+    0xFFF7F6F2,
   ); // Warm off-white canvas
   static const Color lightCard = mint; // Crisp white cards
   static const Color darkBackground = Color(
@@ -41,7 +41,7 @@ class AppTheme {
   static const double radiusLarge = 20.0;
   static const double radiusPill = 999.0;
 
-  // ------------------ TYPOGRAPHY (INTER) ------------------
+  // ------------------ TYPOGRAPHY (NUNITO) ------------------
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
     return TextTheme(
       // Display 34 / 800

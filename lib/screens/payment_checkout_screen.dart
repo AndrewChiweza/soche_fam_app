@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:soche_fam/theme/app_theme.dart';
 import '../models/payment_due.dart';
 import '../services/paychangu_service.dart';
 
@@ -286,13 +287,11 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                   children: [
                     // Contribution Details Card
                     Card(
-                      color: Theme.of(
-                        context,
-                      ).primaryColor.withValues(alpha: 0.08),
+                      color: Theme.of(context).cardTheme.color,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      elevation: 0,
+                      elevation: 2,
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -309,7 +308,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                             Text(
                               widget.payment.description,
                               style: TextStyle(
-                                color: Colors.grey.shade300,
+                                //color: AppTheme.ink.withValues(alpha: 0.7),
                                 fontSize: 14,
                               ),
                             ),
