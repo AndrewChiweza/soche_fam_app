@@ -53,17 +53,17 @@ jobs:
       - name: Rename APK for Distribution
         run: |
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-             Soche_Fam_v${{ github.event.inputs.version_name }}.apk
+             Soche_Fam.apk
 
-      - name: Publish GitHub Pre-Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.event.inputs.version_name }}
-          name: "Soche Fam Beta v${{ github.event.inputs.version_name }} (Build ${{ github.run_number }})"
+          name: "Soche Fam v${{ github.event.inputs.version_name }} (Build ${{ github.run_number }})"
           body: |
-            ### SOCHE FAM Beta Release (`v${{ github.event.inputs.version_name }}`)
+            ### SOCHE FAM App (`v${{ github.event.inputs.version_name }}`)
             - **Build Number:** `${{ github.run_number }}`
-            - **Install File:** Download `Soche_Fam_v${{ github.event.inputs.version_name }}.apk` below and install on Android.
-          prerelease: true
+            - **Direct Install:** Tap `Soche_Fam.apk` below to download and install on Android.
+          prerelease: false
           files: |
-            Soche_Fam_v${{ github.event.inputs.version_name }}.apk
+            Soche_Fam.apk

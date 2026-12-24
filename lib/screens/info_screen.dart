@@ -21,8 +21,8 @@ class InfoScreen extends StatelessWidget {
   void shareApp() {
     Share.share(
       '🎶 *SOCHE FAM Songs App* 🎶\n\n'
-      'Download the latest APK here:\n'
-      'https://drive.google.com/drive/folders/1v0U6CNLHqNVNeZLHZSKr6DYjIA-9NLGB?usp=drive_link\n\n'
+      'Tap the link download the latest Android app directly:\n'
+      'https://github.com/AndrewChiweza/soche_fam_app/releases/latest/download/Soche_Fam.apk\n\n'
       'Be blessed!',
       subject: 'SOCHE FAM App',
     );
