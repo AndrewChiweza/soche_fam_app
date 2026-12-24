@@ -6,3 +6,6 @@ build/
 build/
 .dart_tool/
 .kotlin/
+
+*.jks
+key.properties
