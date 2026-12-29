@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soche_fam/theme/app_theme.dart';
 
 class AppSnackBar {
   /// Shows an error SnackBar
@@ -11,18 +12,13 @@ class AppSnackBar {
             const Icon(Icons.error_outline, color: Colors.white),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(fontSize: 15),
-              ),
+              child: Text(message, style: const TextStyle(fontSize: 15)),
             ),
           ],
         ),
         backgroundColor: Colors.red.shade600,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -38,18 +34,13 @@ class AppSnackBar {
             const Icon(Icons.check_circle_outline, color: Colors.white),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(fontSize: 15),
-              ),
+              child: Text(message, style: const TextStyle(fontSize: 15)),
             ),
           ],
         ),
-        backgroundColor: Colors.green.shade700,
+        backgroundColor: AppTheme.moss,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 3),
       ),
     );

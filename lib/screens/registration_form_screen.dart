@@ -72,10 +72,9 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
           _loadingRegStatus = false;
         });
       } else {
-        await FirebaseFirestore.instance
-            .collection('settings')
-            .doc('app')
-            .set({'registrationOpen': true});
+        await FirebaseFirestore.instance.collection('settings').doc('app').set({
+          'registrationOpen': true,
+        });
         setState(() => _loadingRegStatus = false);
       }
     } catch (e) {
@@ -97,15 +96,10 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
+        content: Text(message, style: const TextStyle(color: Colors.white)),
         backgroundColor: success ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -130,10 +124,7 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
       );
 
       if (exists) {
-        _showSnackBar(
-          "This email is already registered",
-          success: false,
-        );
+        _showSnackBar("This email is already registered", success: false);
         setState(() => _isSaving = false);
         return;
       }
@@ -164,10 +155,7 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
 
       Navigator.pop(context);
     } catch (e) {
-      _showSnackBar(
-        "Registration failed. Please try again.",
-        success: false,
-      );
+      _showSnackBar("Registration failed. Please try again.", success: false);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -189,9 +177,7 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loadingRegStatus) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -244,11 +230,14 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Icon(CupertinoIcons.lock_fill,
-                              size: 60, color: Colors.red),
+                          Icon(
+                            CupertinoIcons.lock_fill,
+                            size: 60,
+                            color: Colors.red,
+                          ),
                           SizedBox(height: 12),
                           Text(
-                            "Registration is currently closed.\nPlease contact the admin.",
+                            "Registration is currently closed.\nPlease contact the Chair.",
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 16, color: Colors.red),
                           ),
@@ -265,15 +254,19 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                                 TextFormField(
                                   controller: _nameController,
                                   decoration: _input(
-                                      "Full Name", CupertinoIcons.person),
+                                    "Full Name",
+                                    CupertinoIcons.person,
+                                  ),
                                   validator: (v) =>
                                       v!.isEmpty ? "Required" : null,
                                 ),
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _emailController,
-                                  decoration:
-                                      _input("Email", CupertinoIcons.mail),
+                                  decoration: _input(
+                                    "Email",
+                                    CupertinoIcons.mail,
+                                  ),
                                   keyboardType: TextInputType.emailAddress,
                                   validator: (v) =>
                                       v!.isEmpty ? "Required" : null,
@@ -282,7 +275,9 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                                 TextFormField(
                                   controller: _phoneController,
                                   decoration: _input(
-                                      "Phone Number", CupertinoIcons.phone),
+                                    "Phone Number",
+                                    CupertinoIcons.phone,
+                                  ),
                                   keyboardType: TextInputType.phone,
                                   validator: (v) =>
                                       v!.isEmpty ? "Required" : null,
@@ -307,7 +302,7 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                                   onChanged: _isSaving
                                       ? null
                                       : (v) =>
-                                          setState(() => _selectedVoice = v),
+                                            setState(() => _selectedVoice = v),
                                   decoration: _input(
                                     "Voice Type",
                                     CupertinoIcons.music_note,
@@ -319,7 +314,9 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                                 TextFormField(
                                   controller: _churchController,
                                   decoration: _input(
-                                      "Current Resident", CupertinoIcons.house),
+                                    "Current Resident",
+                                    CupertinoIcons.house,
+                                  ),
                                   validator: (v) =>
                                       v!.isEmpty ? "Required" : null,
                                 ),
@@ -355,8 +352,9 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                               onPressed: _isSaving ? null : _saveMember,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.primaryGreen,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
@@ -373,7 +371,9 @@ class _MemberRegistrationScreenState extends State<MemberRegistrationScreen> {
                                   : Text(
                                       isEditing ? "Update Member" : "Register",
                                       style: const TextStyle(
-                                          fontSize: 16, color: Colors.white),
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                      ),
                                     ),
                             ),
                           ),
@@ -398,10 +398,7 @@ class _FormCard extends StatelessWidget {
       elevation: 3,
       color: Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }

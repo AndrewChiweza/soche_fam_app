@@ -317,7 +317,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text(
-                                  "Amount/member:",
+                                  "Amount:",
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -355,7 +355,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                         labelText: "Your Full Name",
                         prefixIcon: const Icon(Icons.person_outline),
                         helperText: _isGuest
-                            ? "Required for Treasurer"
+                            ? "Required for Treasury"
                             : "Loaded from profile",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),

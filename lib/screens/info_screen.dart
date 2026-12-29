@@ -261,8 +261,7 @@ class InfoScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppTheme.space12),
                     Text(
-                      "This app was made with love by Andrew Chiweza, a member of Soche Future Adventist Men, with gratitude.\n\n"
-                      "May God bless you as you are ministering through singing.\n\n"
+                      "This app was made with love by Andrew Chiweza, a member of Soche Future Adventist Men, with gratitude. May God bless you as you are ministering through Music.\n\n"
                       "Please consider leaving a review in the Help or feedback, it helps more than you can imagine.",
                       textAlign: TextAlign.center,
                       style: textTheme.bodySmall?.copyWith(

@@ -125,7 +125,9 @@ class FavoritesScreen extends StatelessWidget {
           /// NO FAVORITES
           if (favSongs.isEmpty)
             SliverFillRemaining(
-              child: Center(child: Text('Favorite Songs will appear here!')),
+              child: Center(
+                child: Text('Your Favorite Songs will appear Here'),
+              ),
             )
           else
             /// FAVORITES LIST
@@ -138,9 +140,15 @@ class FavoritesScreen extends StatelessWidget {
 
                   return Column(
                     children: [
-                      if (i != 0) const Divider(height: 0.2),
+                      if (i != 0)
+                        const Divider(
+                          height: 0.2,
+                          thickness: 0.5,
+                          indent: 0,
+                          endIndent: 0,
+                        ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 0),
                         child: GestureDetector(
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
