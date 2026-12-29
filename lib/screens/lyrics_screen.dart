@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
+import 'package:soche_fam/theme/app_theme.dart';
 
 import '../../providers/songs_provider.dart';
 import '../../providers/favorites_provider.dart';
@@ -21,8 +22,9 @@ class _LyricsScreenState extends State<LyricsScreen> {
   void initState() {
     super.initState();
     final songsProv = Provider.of<SongsProvider>(context, listen: false);
-    _currentIndex =
-        songsProv.songs.indexWhere((song) => song.id == widget.songId);
+    _currentIndex = songsProv.songs.indexWhere(
+      (song) => song.id == widget.songId,
+    );
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -97,7 +99,7 @@ class _LyricsScreenState extends State<LyricsScreen> {
                               : 'Song added to favorites',
                           style: const TextStyle(color: Colors.white),
                         ),
-                        backgroundColor: Colors.green,
+                        backgroundColor: AppTheme.moss,
                         duration: const Duration(seconds: 2),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(
@@ -124,10 +126,7 @@ class _LyricsScreenState extends State<LyricsScreen> {
                   physics: const BouncingScrollPhysics(),
                   child: SelectableText(
                     song.lyrics,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      height: 1.6,
-                    ),
+                    style: const TextStyle(fontSize: 20, height: 1.6),
                   ),
                 ),
               ),

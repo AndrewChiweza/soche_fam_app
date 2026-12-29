@@ -14,7 +14,7 @@ class FavoritesScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: Colors.green,
+        backgroundColor: AppTheme.moss,
         content: Text(message, style: const TextStyle(color: Colors.white)),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
@@ -132,7 +132,7 @@ class FavoritesScreen extends StatelessWidget {
           else
             /// FAVORITES LIST
             SliverPadding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 12),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate((context, i) {
                   final song = favSongs[i];
@@ -183,7 +183,7 @@ class FavoritesScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (i != favSongs.length - 1) const Divider(height: 0.2),
+                      // if (i != favSongs.length - 1) const Divider(height: 0.2),
                     ],
                   );
                 }, childCount: favSongs.length),

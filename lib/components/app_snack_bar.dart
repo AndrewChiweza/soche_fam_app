@@ -38,7 +38,7 @@ class AppSnackBar {
             ),
           ],
         ),
-        backgroundColor: AppTheme.moss,
+        backgroundColor: AppTheme.ink,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 3),

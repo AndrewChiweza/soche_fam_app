@@ -8,7 +8,7 @@ class SongTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const SongTile({Key? key, required this.song, required this.onTap})
-      : super(key: key);
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +19,11 @@ class SongTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 18),
       ),
-      trailing: Icon(CupertinoIcons.chevron_compact_right,
-          size: 16, color: AppTheme.primaryGreen),
+      trailing: Icon(
+        CupertinoIcons.chevron_compact_right,
+        size: 16,
+        color: AppTheme.primaryGreen,
+      ),
     );
   }
 }
