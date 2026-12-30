@@ -27,13 +27,16 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await Hive.openBox("Favorites");
-  await Hive.openBox("AppPrefs");
+  final prefsBox = await Hive.openBox("AppPrefs");
+  final bool isFirstLaunch = prefsBox.get("first_launch", defaultValue: true);
 
-  runApp(const SongLyricsApp());
+  runApp(SongLyricsApp(isFirstLaunch: isFirstLaunch));
 }
 
 class SongLyricsApp extends StatelessWidget {
-  const SongLyricsApp({super.key});
+  final bool isFirstLaunch;
+
+  const SongLyricsApp({super.key, required this.isFirstLaunch});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +60,7 @@ class SongLyricsApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
-            home: const StartupScreen(),
+            home: isFirstLaunch ? const WelcomePage() : const StartupScreen(),
           );
         },
       ),
@@ -133,12 +136,8 @@ class _StartupScreenState extends State<StartupScreen>
   }
 
   Future<void> _checkStartup() async {
-    final box = Hive.box("AppPrefs");
-    final isFirstLaunch = box.get("first_launch", defaultValue: true);
-
-    // Wait for BOTH the iconic fade animation (1.5s) AND the songs cache preload
     await Future.wait([
-      Future.delayed(const Duration(milliseconds: 1500)),
+      Future.delayed(const Duration(milliseconds: 1100)),
       _preloadSongsCache(),
     ]);
 
@@ -147,12 +146,6 @@ class _StartupScreenState extends State<StartupScreen>
     final pendingType = pushProv.pendingNotificationType;
     pushProv.pendingNotificationType = null;
     pushProv.isAppReady = true;
-
-    if (isFirstLaunch && pendingType == null) {
-      box.put("first_launch", false);
-      Navigator.pushReplacement(context, _fadeRoute(const WelcomePage()));
-      return;
-    }
 
     Navigator.pushReplacement(context, _fadeRoute(const MainTabs()));
 
